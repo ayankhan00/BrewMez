@@ -1,11 +1,12 @@
 import type { CustomerItem, CustomerMenu, Order, PaymentPref } from '@brewmez/shared';
 import { formatMoney } from '@brewmez/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Alert, Button, EmptyState, ErrorState, Loading } from '../../components/ui';
 import { api, ApiError, errorMessage } from '../../lib/api';
 import { fetchMenu } from '../../lib/customer-api';
+import { useCustomerEvents } from '../../lib/events';
 import { useOnline } from '../../lib/online';
 import { loadSession } from '../../lib/table';
 import { taxNote } from '../../lib/tax';
@@ -36,12 +37,13 @@ export function CartPage() {
   const setQuantity = useCart((state) => state.setQuantity);
   const removeLine = useCart((state) => state.remove);
   const clear = useCart((state) => state.clear);
+  const priceChanged = useCart((state) => state.priceChanged);
   const [note, setNote] = useState('');
   const [paymentPref, setPaymentPref] = useState<PaymentPref | ''>('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [editLine, setEditLine] = useState<CartLine | null>(null);
-  const idempotencyKey = useRef<string | null>(null);
+  const { unstable } = useCustomerEvents(Boolean(qrToken));
 
   useEffect(() => {
     if (qrToken) useCart.getState().setTable(qrToken);
@@ -51,7 +53,12 @@ export function CartPage() {
     queryKey: ['customer-menu', qrToken],
     queryFn: () => fetchMenu(qrToken),
     enabled: Boolean(qrToken),
+    refetchInterval: unstable ? 10_000 : false,
   });
+
+  useEffect(() => {
+    if (menu.data) useCart.getState().syncWithMenu(menu.data);
+  }, [menu.data]);
 
   if (!session) return <Navigate to="/" replace />;
 
@@ -108,7 +115,6 @@ export function CartPage() {
     if (!paymentPref || lines.length === 0 || sending) return;
     setError(null);
     setSending(true);
-    if (!idempotencyKey.current) idempotencyKey.current = crypto.randomUUID();
     try {
       const order = await api.post<Order>(
         '/api/c/orders',
@@ -123,12 +129,15 @@ export function CartPage() {
           ...(note.trim() ? { note: note.trim() } : {}),
           paymentPref,
         },
-        { 'idempotency-key': idempotencyKey.current },
+        { 'idempotency-key': useCart.getState().takeOrderKey() },
       );
-      idempotencyKey.current = null;
       clear();
       navigate(`/orders/${order.id}`, { replace: true });
     } catch (caught) {
+      // The first try did arrive: the next send is a new order, not a repeat of that one.
+      if (caught instanceof ApiError && caught.code === 'idempotency_conflict') {
+        useCart.getState().dropOrderKey();
+      }
       setError(caught);
     } finally {
       setSending(false);
@@ -184,6 +193,12 @@ export function CartPage() {
                         ? 'Some options sold out. Remove those items to continue.'
                         : errorMessage(error)}
               </Alert>
+              {error instanceof ApiError &&
+                (error.code === 'idempotency_conflict' || error.code === 'pending_limit') && (
+                  <Link to="/orders" className="mt-2 inline-block text-sm underline">
+                    See your orders
+                  </Link>
+                )}
               {hasSoldOut && (
                 <Button variant="secondary" className="mt-2" onClick={removeSoldOut}>
                   Remove sold out items
@@ -296,6 +311,11 @@ export function CartPage() {
               </div>
             </fieldset>
 
+            {priceChanged && (
+              <p role="status" className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                Some prices changed. Please check the new total.
+              </p>
+            )}
             <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-4">
               <span className="text-sm text-slate-600">Total</span>
               <span className="text-lg font-semibold text-slate-900">

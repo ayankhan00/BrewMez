@@ -538,12 +538,20 @@ export function FloorPage() {
         />
       </Dialog>
 
-      <ViewOrderDialog orderId={viewing} onClose={() => setViewing(null)} />
+      <ViewOrderDialog orderId={viewing} currency={data.currency} onClose={() => setViewing(null)} />
     </div>
   );
 }
 
-function ViewOrderDialog({ orderId, onClose }: { orderId: string | null; onClose: () => void }) {
+function ViewOrderDialog({
+  orderId,
+  currency,
+  onClose,
+}: {
+  orderId: string | null;
+  currency: string;
+  onClose: () => void;
+}) {
   const order = useQuery({
     queryKey: ['staff-order', orderId],
     queryFn: () => api.get<Order>(`/api/s/orders/${orderId}`),
@@ -564,7 +572,7 @@ function ViewOrderDialog({ orderId, onClose }: { orderId: string | null; onClose
                   {line.quantity}× {line.itemName} ({line.sizeName}){line.options.length > 0 && ` · ${line.options.map((option) => option.name).join(', ')}`}
                   {line.note && <span className="block text-xs text-slate-500">{line.note}</span>}
                 </span>
-                <span>{line.lineTotalMinor}</span>
+                <span>{formatMoney(line.lineTotalMinor, currency)}</span>
               </li>
             ))}
           </ul>

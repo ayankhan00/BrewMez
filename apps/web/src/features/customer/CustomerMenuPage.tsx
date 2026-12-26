@@ -42,6 +42,10 @@ export function CustomerMenuPage() {
     refetchInterval: unstable ? 10_000 : false,
   });
 
+  useEffect(() => {
+    if (menu.data) useCart.getState().syncWithMenu(menu.data);
+  }, [menu.data]);
+
   if (!session) return <Navigate to="/" replace />;
 
   if (menu.isError && menu.error instanceof ApiError && menu.error.code === 'session_expired') {

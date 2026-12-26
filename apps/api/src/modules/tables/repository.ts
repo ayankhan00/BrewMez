@@ -13,7 +13,7 @@ const TABLE_FIELDS = 'id, label, active, qr_token as "qrToken"';
 export async function listTables(brandId: string, branchId: string): Promise<TableRow[]> {
   const { rows } = await pool.query<TableRow>(
     `select ${TABLE_FIELDS} from dining_tables
-     where brand_id = $1 and branch_id = $2 order by label`,
+     where brand_id = $1 and branch_id = $2`,
     [brandId, branchId],
   );
   return rows;
@@ -73,6 +73,17 @@ export async function saveTable(
   );
 }
 
+/** Locks the table row, then reports an open bill or an order still waiting for approval. */
+export async function tableInUse(client: PoolClient, tableId: string): Promise<boolean> {
+  await client.query('select 1 from dining_tables where id = $1 for update', [tableId]);
+  const { rows } = await client.query<{ inUse: boolean }>(
+    `select exists (select 1 from table_sessions where table_id = $1 and status = 'open')
+         or exists (select 1 from orders where table_id = $1 and status = 'pending') as "inUse"`,
+    [tableId],
+  );
+  return rows[0]!.inUse;
+}
+
 export async function setQrToken(
   client: PoolClient,
   brandId: string,
@@ -88,10 +99,12 @@ export async function setQrToken(
 }
 
 /** Rotating the QR is for a leaked code, so every device already inside is ejected too. */
-export async function revokeTableDevices(client: PoolClient, tableId: string): Promise<void> {
-  await client.query(
+export async function revokeTableDevices(client: PoolClient, tableId: string): Promise<string[]> {
+  const { rows } = await client.query<{ id: string }>(
     `update device_sessions set revoked_at = now(), revoked_reason = 'qr_rotated'
-     where table_id = $1 and revoked_at is null`,
+     where table_id = $1 and revoked_at is null
+     returning id`,
     [tableId],
   );
+  return rows.map((row) => row.id);
 }

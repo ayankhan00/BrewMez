@@ -1,7 +1,7 @@
 import type { BranchSettings, PaymentMethod, UpdateBranchSettingsRequest } from '@brewmez/shared';
 import { PAYMENT_METHODS } from '@brewmez/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Button,
@@ -36,8 +36,6 @@ interface DayHours {
 interface Form {
   branchName: string;
   timezone: string;
-  taxRate: string;
-  taxInclusive: boolean;
   primaryColor: string;
   logoUrl: string;
   showPoweredBy: boolean;
@@ -72,8 +70,6 @@ function toForm(settings: BranchSettings): Form {
   return {
     branchName: settings.branch.name,
     timezone: settings.branch.timezone,
-    taxRate: bpsToPercent(settings.branch.taxRateBps),
-    taxInclusive: settings.branch.taxInclusive,
     primaryColor: settings.brand.primaryColor,
     logoUrl: settings.brand.logoUrl ?? '',
     showPoweredBy: settings.brand.showPoweredBy,
@@ -102,9 +98,11 @@ export function SettingsPage() {
 
   const [form, setForm] = useState<Form | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
+  const edited = useRef(false);
 
   useEffect(() => {
-    if (settings.data) setForm(toForm(settings.data));
+    // Saving one section returns every section, which must not undo edits still being made.
+    if (settings.data && !edited.current) setForm(toForm(settings.data));
   }, [settings.data]);
 
   const save = useMutation({
@@ -123,10 +121,24 @@ export function SettingsPage() {
   if (settings.isError) return <ErrorState error={settings.error} onRetry={() => settings.refetch()} />;
 
   const field = fieldErrors(save.error);
-  const set = <K extends keyof Form>(key: K, value: Form[K]) =>
+  const set = <K extends keyof Form>(key: K, value: Form[K]) => {
+    edited.current = true;
     setForm((current) => (current ? { ...current, [key]: value } : current));
+  };
 
-  const taxRateBps = percentToBps(form.taxRate);
+  const taxRules = PAYMENT_METHODS.map((method) => ({
+    paymentMethod: method,
+    rateBps: percentToBps(form.tax[method]),
+  }));
+  const orderingNumbers = [
+    form.pendingOrderTtlMin,
+    form.businessDayCutoffHour,
+    form.staleTableHours,
+    form.reopenWindowMin,
+    form.deviceIdleExpiryMin,
+    form.deviceHardExpiryMin,
+    form.sessionCreatesPerIpHour,
+  ];
   const maxOrderMinor = rupeesToMinor(form.maxOrderTotal);
 
   const openingHours = form.enforceHours
@@ -154,7 +166,7 @@ export function SettingsPage() {
         </Alert>
       )}
 
-      <Section title="Branch" description="Name, timezone and the flat tax fields from section 6.2.">
+      <Section title="Branch" description="The name customers see, and the timezone for opening hours and reports.">
         <div className="grid gap-3 md:grid-cols-2">
           <Input
             label="Branch name"
@@ -169,32 +181,16 @@ export function SettingsPage() {
             error={field['branch.timezone']?.[0]}
             hint="IANA name, for example Asia/Karachi"
           />
-          <Input
-            label="Tax rate (percent)"
-            inputMode="decimal"
-            value={form.taxRate}
-            onChange={(event) => set('taxRate', event.target.value)}
-            hint="Unused in R1: tax is per payment method below."
-          />
-          <div className="flex items-end pb-2">
-            <Toggle
-              label="Prices include tax"
-              checked={form.taxInclusive}
-              onChange={(value) => set('taxInclusive', value)}
-            />
-          </div>
         </div>
         <div className="mt-4 flex items-center justify-between">
           <span className="text-xs text-green-700">{saved === 'branch' ? 'Saved' : ''}</span>
           <Button
-            disabled={save.isPending || taxRateBps === null || !form.branchName.trim()}
+            disabled={save.isPending || !form.branchName.trim()}
             onClick={() =>
               saveSection('branch', {
                 branch: {
                   name: form.branchName.trim(),
                   timezone: form.timezone.trim(),
-                  taxRateBps: taxRateBps ?? 0,
-                  taxInclusive: form.taxInclusive,
                 },
               })
             }
@@ -263,6 +259,7 @@ export function SettingsPage() {
             value={form.maxOrderTotal}
             disabled={!isOwner}
             onChange={(event) => set('maxOrderTotal', event.target.value)}
+            error={maxOrderMinor === null ? 'Enter an amount' : undefined}
           />
           <Input
             label="Device session expiry (minutes, owner only)"
@@ -319,7 +316,11 @@ export function SettingsPage() {
         <div className="mt-4 flex items-center justify-between">
           <span className="text-xs text-green-700">{saved === 'ordering' ? 'Saved' : ''}</span>
           <Button
-            disabled={save.isPending || maxOrderMinor === null}
+            disabled={
+              save.isPending ||
+              maxOrderMinor === null ||
+              orderingNumbers.some((value) => !/^\d+$/.test(value.trim()))
+            }
             onClick={() =>
               saveSection('ordering', {
                 settings: {
@@ -329,7 +330,7 @@ export function SettingsPage() {
                   reopenWindowMin: Number(form.reopenWindowMin),
                   ...(isOwner
                     ? {
-                        maxOrderTotalMinor: maxOrderMinor ?? 0,
+                        maxOrderTotalMinor: maxOrderMinor!,
                         deviceIdleExpiryMin: Number(form.deviceIdleExpiryMin),
                         deviceHardExpiryMin: Number(form.deviceHardExpiryMin),
                         sessionCreatesPerIpHour: Number(form.sessionCreatesPerIpHour),
@@ -416,19 +417,19 @@ export function SettingsPage() {
               value={form.tax[method]}
               disabled={!isOwner}
               onChange={(event) => set('tax', { ...form.tax, [method]: event.target.value })}
+              error={percentToBps(form.tax[method]) === null ? 'Enter 0 to 100' : undefined}
             />
           ))}
         </div>
         <div className="mt-4 flex items-center justify-between">
           <span className="text-xs text-green-700">{saved === 'tax' ? 'Saved' : ''}</span>
           <Button
-            disabled={save.isPending || !isOwner}
+            disabled={
+              save.isPending || !isOwner || taxRules.some((rule) => rule.rateBps === null)
+            }
             onClick={() =>
               saveSection('tax', {
-                taxRules: PAYMENT_METHODS.map((method) => ({
-                  paymentMethod: method,
-                  rateBps: percentToBps(form.tax[method]) ?? 0,
-                })),
+                taxRules: taxRules.map((rule) => ({ ...rule, rateBps: rule.rateBps! })),
               })
             }
           >

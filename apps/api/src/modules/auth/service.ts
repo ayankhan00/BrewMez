@@ -4,6 +4,7 @@ import { writeAudit } from '../../audit.js';
 import { withTransaction } from '../../db/tx.js';
 import { ApiError } from '../../middleware/error.js';
 import { DUMMY_HASH, hashPassword, verifyPassword } from './password.js';
+import { closeStaffStreams } from '../../realtime/hub.js';
 import * as repository from './repository.js';
 import type { BranchRef, StaffRecord } from './repository.js';
 import {
@@ -86,6 +87,7 @@ export async function login(input: LoginInput): Promise<{ token: string; session
 
 export async function logout(sessionId: string): Promise<void> {
   await repository.revokeSession(sessionId);
+  closeStaffStreams((owner) => owner.sessionId === sessionId);
 }
 
 export async function changePassword(input: {
@@ -114,4 +116,7 @@ export async function changePassword(input: {
       entityId: user.id,
     });
   });
+  closeStaffStreams(
+    (owner) => owner.userId === user.id && owner.sessionId !== input.sessionId,
+  );
 }

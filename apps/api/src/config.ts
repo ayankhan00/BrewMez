@@ -26,6 +26,16 @@ function trustProxy(raw: string | undefined): boolean | number | string {
   return raw;
 }
 
+function originOf(name: string): string | null {
+  const raw = process.env[name];
+  if (!raw) return null;
+  try {
+    return new URL(raw).origin;
+  } catch {
+    throw new Error(`Environment variable ${name} must be a valid URL`);
+  }
+}
+
 const nodeEnv = process.env.NODE_ENV ?? 'development';
 if (!['development', 'production', 'test'].includes(nodeEnv)) {
   throw new Error(`NODE_ENV must be development, production or test, got ${nodeEnv}`);
@@ -52,4 +62,6 @@ export const config = {
   ipHashSecret,
   trustProxy: trustProxy(process.env.TRUST_PROXY),
   sentryDsn: process.env.SENTRY_DSN,
+  // Baked into the web build; the API needs it too, to allow the browser to reach that host.
+  webSentryOrigin: originOf('VITE_SENTRY_DSN'),
 } as const;

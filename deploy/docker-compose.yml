@@ -1,0 +1,67 @@
+# Production on one VPS: Caddy (HTTPS) -> app -> PostgreSQL. Steps: docs/deploy-hostinger-vps.md
+# Only Caddy is reachable from outside. Settings and secrets come from deploy/.env.
+name: brewmez
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "5" }
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN:?run deploy/init-env.sh first}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app: { condition: service_healthy }
+    logging: *logging
+
+  app:
+    image: brewmez-app
+    build:
+      context: ..
+      args:
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://brewmez:${APP_DB_PASSWORD:?run deploy/init-env.sh first}@db:5432/brewmez
+      PUBLIC_BASE_URL: https://${DOMAIN}
+      IP_HASH_SECRET: ${IP_HASH_SECRET:?run deploy/init-env.sh first}
+      # Caddy is the only proxy, and it drops X-Forwarded-For values sent by visitors.
+      TRUST_PROXY: 1
+      LOG_LEVEL: info
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    depends_on:
+      db: { condition: service_healthy }
+    # Open live-update streams keep the server from closing until its own 10 second limit.
+    stop_grace_period: 15s
+    logging: *logging
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run deploy/init-env.sh first}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      # Over TCP, because the temporary server used during first setup listens on the socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U brewmez -d brewmez"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+volumes:
+  db_data:
+  caddy_data:
+  caddy_config:

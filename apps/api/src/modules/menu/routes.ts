@@ -20,6 +20,7 @@ import {
   requirePermission,
 } from '../../middleware/auth.js';
 import { ApiError } from '../../middleware/error.js';
+import { announceMenuChange } from '../../realtime/announce.js';
 import { parse } from '../../validation.js';
 import * as service from './service.js';
 
@@ -31,6 +32,8 @@ function requireField(body: object): void {
 
 export const adminMenuRouter = Router();
 adminMenuRouter.use(rejectPasswordChangePending, requirePermission('menu.edit'));
+
+adminMenuRouter.use(['/categories', '/items', '/sizes', '/option-groups', '/options'], announceMenuChange);
 
 adminMenuRouter.get('/categories', async (req, res, next) => {
   try {

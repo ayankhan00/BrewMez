@@ -60,7 +60,7 @@ export async function hydrate(rows: OrderRow[]): Promise<Order[]> {
          item_name as "itemName", size_name as "sizeName",
          unit_price_minor as "unitPriceMinor", quantity, line_total_minor as "lineTotalMinor",
          (voided_at is not null) as voided, note
-       from order_items where order_id = any($1) order by id`,
+       from order_items where order_id = any($1) order by position, id`,
       [ids],
     ),
     pool.query<OptionRow>(
@@ -68,7 +68,7 @@ export async function hydrate(rows: OrderRow[]): Promise<Order[]> {
          o.price_delta_minor as "priceDeltaMinor"
        from order_item_options o
        join order_items i on i.id = o.order_item_id
-       where i.order_id = any($1) order by o.id`,
+       where i.order_id = any($1) order by o.position, o.id`,
       [ids],
     ),
     pool.query<TicketRow>(
@@ -370,12 +370,12 @@ export async function insertOrder(
   );
   const orderId = order.rows[0]!.orderId;
 
-  for (const line of input.lines) {
+  for (const [position, line] of input.lines.entries()) {
     const inserted = await client.query<{ id: string }>(
       `insert into order_items
          (brand_id, order_id, item_id, size_id, item_name, size_name, unit_price_minor,
-          quantity, line_total_minor, station, note)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+          quantity, line_total_minor, station, note, position)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
        returning id`,
       [
         input.brandId,
@@ -389,14 +389,21 @@ export async function insertOrder(
         line.lineTotalMinor,
         line.station,
         line.note,
+        position,
       ],
     );
-    for (const option of line.options) {
+    for (const [optionPosition, option] of line.options.entries()) {
       await client.query(
         `insert into order_item_options
-           (order_item_id, option_id, option_name, price_delta_minor)
-         values ($1, $2, $3, $4)`,
-        [inserted.rows[0]!.id, option.optionId, option.name, option.priceDeltaMinor],
+           (order_item_id, option_id, option_name, price_delta_minor, position)
+         values ($1, $2, $3, $4, $5)`,
+        [
+          inserted.rows[0]!.id,
+          option.optionId,
+          option.name,
+          option.priceDeltaMinor,
+          optionPosition,
+        ],
       );
     }
   }
@@ -502,14 +509,15 @@ export async function findStaffOrderByIdempotencyKey(
   brandId: string,
   createdBy: string,
   idempotencyKey: string,
-): Promise<Order | null> {
-  const { rows } = await pool.query<OrderRow>(
-    `select ${STAFF_ORDER_FIELDS} from orders o
+): Promise<{ order: Order; tableId: string } | null> {
+  const { rows } = await pool.query<OrderRow & { tableId: string }>(
+    `select ${STAFF_ORDER_FIELDS}, o.table_id as "tableId" from orders o
      where o.brand_id = $1 and o.created_by = $2 and o.idempotency_key = $3
        and o.source = 'staff'`,
     [brandId, createdBy, idempotencyKey],
   );
-  return (await hydrate(rows))[0] ?? null;
+  const [order] = await hydrate(rows);
+  return order ? { order, tableId: rows[0]!.tableId } : null;
 }
 
 export interface ApprovalRow {
@@ -625,9 +633,12 @@ export async function listFloorTables(
 ): Promise<FloorTableRow[]> {
   const { rows } = await pool.query<FloorTableRow>(
     `select t.id, t.label, ts.id as "sessionId", ts.opened_at as "openedAt",
-       coalesce(sum(o.total_minor) filter (where o.status in ('accepted', 'completed')), 0)
+       (select coalesce(sum(o.total_minor), 0) from orders o
+        where o.table_session_id = ts.id and o.status in ('accepted', 'completed'))
          as "runningTotalMinor",
-       count(ticket.id) filter (where ticket.status = 'ready')::int as "readyCount",
+       (select count(*)::int from order_tickets tk
+        join orders o on o.id = tk.order_id
+        where o.table_session_id = ts.id and tk.status = 'ready') as "readyCount",
        case when ts.id is null then null else (
          select max(activity.at) from (
            select max(o2.accepted_at) as at from orders o2 where o2.table_session_id = ts.id
@@ -641,11 +652,7 @@ export async function listFloorTables(
        ) end as "lastActivityAt"
      from dining_tables t
      left join table_sessions ts on ts.table_id = t.id and ts.status = 'open'
-     left join orders o on o.table_session_id = ts.id
-     left join order_tickets ticket on ticket.order_id = o.id and ticket.status = 'ready'
-     where t.brand_id = $1 and t.branch_id = $2 and t.active
-     group by t.id, t.label, ts.id, ts.opened_at
-     order by t.label`,
+     where t.brand_id = $1 and t.branch_id = $2 and (t.active or ts.id is not null)`,
     [brandId, branchId],
   );
   return rows;
@@ -748,13 +755,13 @@ export async function listStationTicketLines(
   const { rows } = await pool.query<StationTicketLineRow>(
     `select oi.id, oi.order_id as "orderId", oi.station, oi.quantity,
        oi.item_name as "itemName", oi.size_name as "sizeName", oi.note,
-       coalesce(array_agg(oio.option_name order by oio.id)
+       coalesce(array_agg(oio.option_name order by oio.position, oio.id)
          filter (where oio.id is not null), '{}') as options
      from order_items oi
      left join order_item_options oio on oio.order_item_id = oi.id
      where oi.order_id = any($1) and oi.voided_at is null
      group by oi.id
-     order by oi.id`,
+     order by oi.position, oi.id`,
     [orderIds],
   );
   return rows;
@@ -1390,6 +1397,23 @@ export async function upsertBlockedDevice(
       input.expiresAt,
     ],
   );
+}
+
+/** The customer sees the generic reason; the audit row says the device was blocked. */
+export async function rejectPendingOrdersForDevices(
+  client: PoolClient,
+  deviceSessionIds: string[],
+  userId: string,
+): Promise<{ id: string; shortCode: string; deviceSessionId: string }[]> {
+  if (deviceSessionIds.length === 0) return [];
+  const { rows } = await client.query<{ id: string; shortCode: string; deviceSessionId: string }>(
+    `update orders set status = 'rejected', rejected_at = now(), rejected_by = $2,
+       reject_reason = 'other'
+     where device_session_id = any($1) and status = 'pending'
+     returning id, short_code as "shortCode", device_session_id as "deviceSessionId"`,
+    [deviceSessionIds, userId],
+  );
+  return rows;
 }
 
 /** A block also kills every live session of that client at this branch. */

@@ -71,6 +71,7 @@
                   "amount_mismatch",
                   "table_has_open_session",
                   "reopen_window_passed",
+                  "idempotency_conflict",
                   "item_invalid",
                   "size_invalid",
                   "option_invalid",

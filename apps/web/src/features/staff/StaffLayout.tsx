@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { ChangePasswordScreen } from '../../components/ChangePasswordScreen';
 import { Button, Loading } from '../../components/ui';
-import { api } from '../../lib/api';
+import { api, ApiError } from '../../lib/api';
 import { useStaffEvents } from '../../lib/events';
 import { useMe } from '../../lib/session';
-import { playChime, soundUnlocked, unlockSound } from '../../lib/sound';
+import { lockSound, playChime, soundUnlocked, unlockSound } from '../../lib/sound';
 
 interface WakeLockSentinel {
   release: () => Promise<void>;
@@ -17,7 +17,8 @@ export function StaffLayout() {
   const me = useMe();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const events = useStaffEvents();
+  // The server refuses the stream until a temporary password is changed.
+  const events = useStaffEvents(me.data?.user.mustChangePassword === false);
   const [soundOn, setSoundOn] = useState(soundUnlocked());
   const [wakeLock, setWakeLock] = useState<WakeLockSentinel | null>(null);
 
@@ -65,12 +66,14 @@ export function StaffLayout() {
       </main>
     );
   }
-  if (me.isError) return <Navigate to="/staff/login" replace />;
+  // A dropped connection must not sign the tablet out; only a refused session does.
+  const signedOut = me.error instanceof ApiError && me.error.status === 401;
+  if (me.isError && (signedOut || !me.data)) return <Navigate to="/staff/login" replace />;
+  if (!me.data) return null;
   if (me.data.user.mustChangePassword) return <ChangePasswordScreen />;
 
   const { user, brand } = me.data;
   const isFloorRole = user.role === 'floor' || user.role === 'manager' || user.role === 'owner';
-  const stationTo = user.role === 'kitchen' ? '/staff/kitchen' : '/staff/bar';
 
   return (
     <div className="flex min-h-full flex-col bg-slate-100">
@@ -92,6 +95,7 @@ export function StaffLayout() {
             className="min-h-14"
             onClick={() => {
               if (soundOn) {
+                lockSound();
                 setSoundOn(false);
                 return;
               }
@@ -121,7 +125,8 @@ export function StaffLayout() {
             <StaffNav to="/staff/new-order" label="New order" />
           </>
         )}
-        <StaffNav to={stationTo} label="Station" />
+        {user.role !== 'kitchen' && <StaffNav to="/staff/bar" label="Bar" />}
+        {user.role !== 'bar' && <StaffNav to="/staff/kitchen" label="Kitchen" />}
         <StaffNav to="/staff/availability" label="Sold out" />
       </nav>
 

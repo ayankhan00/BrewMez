@@ -15,6 +15,11 @@ import {
 import { api, errorMessage, fieldErrors } from '../../../lib/api';
 import { minorToRupees, rupeesToMinor } from '../../../lib/money';
 
+/** A blank extra means free; anything else must be a valid price. */
+function extraToMinor(value: string): number | null {
+  return value.trim() === '' ? 0 : rupeesToMinor(value);
+}
+
 export function OptionGroupsPage() {
   const queryClient = useQueryClient();
   const groups = useQuery({
@@ -157,8 +162,8 @@ function GroupEditor({ group, usedBy }: { group: OptionGroup; usedBy: string[] }
     mutationFn: () =>
       api.post<MenuOption>(`/api/a/option-groups/${group.id}/options`, {
         name: newOption.name.trim(),
-        priceDeltaMinor: rupeesToMinor(newOption.delta) ?? 0,
-        sortOrder: group.options.length,
+        // Sending is blocked until this is a valid price.
+        priceDeltaMinor: extraToMinor(newOption.delta)!,
       }),
     onSuccess: () => {
       setNewOption({ name: '', delta: '' });
@@ -240,7 +245,7 @@ function GroupEditor({ group, usedBy }: { group: OptionGroup; usedBy: string[] }
         className="mt-4 grid gap-2 border-t border-slate-200 pt-4 md:grid-cols-[1fr_140px_auto]"
         onSubmit={(event) => {
           event.preventDefault();
-          if (newOption.name.trim()) addOption.mutate();
+          if (newOption.name.trim() && extraToMinor(newOption.delta) !== null) addOption.mutate();
         }}
       >
         <Input
@@ -253,6 +258,7 @@ function GroupEditor({ group, usedBy }: { group: OptionGroup; usedBy: string[] }
           inputMode="decimal"
           value={newOption.delta}
           onChange={(event) => setNewOption({ ...newOption, delta: event.target.value })}
+          error={extraToMinor(newOption.delta) === null ? 'Enter a price' : undefined}
         />
         <div className="flex items-end">
           <Button type="submit" className="w-full" disabled={addOption.isPending}>
@@ -278,7 +284,7 @@ function OptionRow({ option }: { option: MenuOption }) {
     mutationFn: () =>
       api.patch<MenuOption>(`/api/a/options/${option.id}`, {
         name: form.name.trim(),
-        priceDeltaMinor: rupeesToMinor(form.delta) ?? 0,
+        priceDeltaMinor: extraToMinor(form.delta)!,
         active: form.active,
       }),
     onSuccess: () => {
@@ -322,7 +328,7 @@ function OptionRow({ option }: { option: MenuOption }) {
         <Button
           variant="secondary"
           className="px-2 py-1 text-xs"
-          disabled={save.isPending || !form.name.trim()}
+          disabled={save.isPending || !form.name.trim() || extraToMinor(form.delta) === null}
           onClick={() => {
             setSaved(false);
             save.mutate();
@@ -330,6 +336,9 @@ function OptionRow({ option }: { option: MenuOption }) {
         >
           Save
         </Button>
+        {extraToMinor(form.delta) === null && (
+          <p className="mt-1 text-xs text-red-600">Enter a price</p>
+        )}
         {save.isError && <p className="mt-1 text-xs text-red-600">{errorMessage(save.error)}</p>}
       </td>
     </tr>

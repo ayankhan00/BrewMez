@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated: 2026-12-07 · Current chunk: 11 repo work complete, deploy and dry run pending · Next: 12 (pilot and fixes)
+Last updated: 2026-12-24 · Current chunk: 11 repo work complete, deploy and dry run pending · Next: 12 (pilot and fixes)
 
 ## Done
 
@@ -476,6 +476,38 @@ Last updated: 2026-12-07 · Current chunk: 11 repo work complete, deploy and dry
   Sentry DSN and the Docker build) and the full-day dry run with 3 phones and 2 tablets need real
   infrastructure and staff; both are written up in the runbook and tracked below.
 
+### Pre-pilot bug fixes (2026-12-24)
+
+A full code review found broken or misleading behaviour; all of it is fixed, with one regression
+test per server fix in `apps/api/test/regressions.test.ts`.
+
+- **Orders:** two items sharing an option group can be ordered together; lines keep their order;
+  staff orders use the branch timezone and cutoff; voiding the last open ticket completes the order;
+  blocking a phone rejects its waiting order; a reused idempotency key with a different cart is
+  refused (decision 71).
+- **Floor and tables:** the table total no longer doubles when both stations are ready; a table with
+  an open bill or a waiting order cannot be deactivated; T2 sorts before T10.
+- **Live updates:** bar and kitchen can open the event stream (they got 403); `menu.changed` is
+  really published; rotating a QR tells its phones; streams end with the login; the browser retries
+  a refused stream and polls meanwhile.
+- **Menu admin:** category reorder works; only an active size can be the default; new entries go to
+  the end of their list; blank or invalid prices and tax rates are refused instead of saved as 0.
+- **Screens:** a single choice can be switched and an optional one cleared; a sold-out option can be
+  removed from a cart line; carts follow live prices and say so; the staff draft survives a table
+  change and a reload; "Sound off" mutes; a network drop no longer signs staff out; saving one
+  settings section keeps edits in the others; the unused flat tax fields are gone from Settings.
+- **Security headers:** the CSP allows the Sentry host from `VITE_SENTRY_DSN` (decision 74).
+- Migration `008_line_positions.sql` adds `position` to `order_items` and `order_item_options`.
+- Tests: 171 API (up from 154) and 27 shared.
+
+### VPS deployment files (2026-12-24)
+
+- `deploy/` and `docs/deploy-hostinger-vps.md` cover `brewmez.com` on one VPS (decision 76).
+  Database setup, HTTPS, redirects, sign-in, live updates, backup and restore were tested locally
+  with the app outside Docker. **The image itself is still unbuilt**; the new CI job `image` builds it
+  and runs the whole setup on the next push.
+- `.gitattributes` keeps shell scripts, `deploy/` and `openapi.json` on LF.
+
 ### Section 11.11 pre-pilot checklist
 
 - [x] Cross-tenant test passes for every route — harness covers auth/session, menu, availability,
@@ -661,10 +693,8 @@ Exit: every row above ticked, no `blocks` issue open, then write the R2 plan fro
 44. **Staff menu and staff orders reuse the customer payload and line builder.** `GET /s/menu`
     returns the same shape as `GET /c/menu` so S7 can reuse C3's item sheet, and pricing/option
     rules run through the same `buildLines` used by 7.2.
-45. **The staff order's pending TTL is 10 minutes and its business date uses Asia/Karachi and the
-    4 am cutoff only as a fallback.** The insert path currently passes the defaults rather than
-    reading `branch_settings`; with staff orders created accepted the TTL is never used. Fix with
-    chunk 9's billing work if staff-entered pending orders ever appear.
+45. **The staff order's pending TTL is a fixed 10 minutes**, and is never used because staff orders
+    are created accepted. Its business date reads the branch timezone and cutoff (fixed 2026-12-24).
 46. **`reject_reason` stores the reason key only** (`table_empty`, `item_unavailable`,
     `duplicate_order`, `other`); the free-text note goes to the audit row. C5 already maps the key
     through `REJECT_REASONS`.
@@ -673,7 +703,7 @@ Exit: every row above ticked, no `blocks` issue open, then write the R2 plan fro
     `/api/s` path. The new `requireAnyPermission` helper accepts `ticket.preparing_ready` or
     `ticket.serve`; the service then checks the exact state change.
 48. **S5's "who changed it last" is not shown.** `branch_item_availability` and
-    `branch_option_availability` store only the boolean and the actor is buried in `audit_log`;
+    `branch_option_availability` store only the boolean, and sold-out changes write no audit row;
     adding a `changed_by` column is a migration with no pilot value yet. Upgrade with the audit
     screen or when the pilot asks.
 49. **Ticket transitions require ready before served for the floor**, and bar/kitchen may go new
@@ -689,8 +719,8 @@ Exit: every row above ticked, no `blocks` issue open, then write the R2 plan fro
     sign-in. The owner edits roles later and can reset a password from A6.
 52. **The seed menu in `docs/pulse-seed-data.md` is final for R1** (owner answer 2026-12-04); no
     replacement menu is expected before the pilot.
-53. **`menu.changed` is published on every menu edit**, including admin-only edits (owner left the
-    choice to us, 2026-12-04); clients invalidate their menu queries on the event.
+53. **`menu.changed` is published on every menu and settings edit**, including admin-only edits
+    (owner left the choice to us, 2026-12-04; actually wired up 2026-12-24); clients invalidate their menu queries on the event.
 54. **A9 reuses `GET /s/orders/history`.** Section 8.2 has no admin history endpoint and A9 shows the
     same columns, so the owner/manager admin screen calls the staff route (both hold
     `order.accept_reject`). The detail route is likewise `GET /s/orders/:id`.
@@ -749,6 +779,24 @@ Exit: every row above ticked, no `blocks` issue open, then write the R2 plan fro
 70. **The CI secret scan stays `scripts/secret-scan.mjs`** rather than gitleaks (decision 61's
     plan). It runs on every push with no external binary, and the repo has no history rewrite
     need. Swap it for gitleaks when history scanning or entropy rules are required.
+71. **New error code `idempotency_conflict` (409), not in spec 8.4.** The same key with a different
+    cart used to return the old order as if the new cart had been sent. Items, sizes, quantities,
+    options and, for staff orders, the table are compared; the same cart still returns the original order.
+72. **A table in use cannot be deactivated.** It answers `validation_failed` (400) and names the
+    table, because its open bill would vanish from the floor.
+73. **Blocking a phone rejects its waiting order** with reason `other`; the audit row carries the
+    note "Device blocked".
+74. **`VITE_SENTRY_DSN` is also read by the API at runtime** to add that host to the CSP. The
+    Dockerfile passes the build argument through, so one value sets both.
+75. **`branches.tax_rate_bps` and `tax_inclusive` are no longer editable in A7.** Nothing reads them;
+    tax comes from `branch_tax_rules`. The columns and API fields stay.
+76. **The pilot can run on one Hostinger VPS with its own PostgreSQL**, instead of the managed
+    database in spec 12.2, to keep the cost low. `deploy/` holds Caddy, the app, the database,
+    encrypted backups and a tested restore. The app uses its own non-superuser role. Move to a managed
+    database when more than one shop depends on it.
+77. **The free test environment is Railway plus Supabase** (`docs/deploy-railway-free.md`), because
+    Render and Northflank ask for a bank card. Same image; the database there is PostgreSQL 17 and its
+    public web API is off. The image compiles `argon2` when its prebuilt binary is refused.
 
 ## Owner answers (recorded 2026-12-04)
 
@@ -772,6 +820,8 @@ None. Everything the build needed from the owner is recorded above; anything new
 
 Each file is one transaction; revert in reverse order and only with the pilot stopped.
 
+- 008: `alter table order_items drop column position; alter table order_item_options drop column
+  position;`
 - 007: `drop table branch_tax_rules, branch_order_counters;` drop the added columns on `payments`,
   `orders`, `table_sessions`, `users`, `branch_settings` and `branches`, and the three new order
   indexes. With no data, dropping and recreating `public` is simpler.
@@ -847,7 +897,7 @@ D:\Work\BrewMez\
   apps\api\
     scripts\  create-owner.ts  reset-owner-password.ts  seed-pulse.ts  prepare-e2e.ts
     src\  config.ts  env.ts  logger.ts  app.ts  main.ts  audit.ts  validation.ts
-          db\  pool.ts  migrate.ts  tx.ts  migrations\001..007_*.sql
+          db\  pool.ts  migrate.ts  tx.ts  migrations\001..008_*.sql
           middleware\  request-id.ts  error.ts  auth.ts  auth-device.ts  security.ts
           realtime\  hub.ts  notify.ts  routes.ts
           modules\auth\  password.ts  session.ts  login-limiter.ts  repository.ts

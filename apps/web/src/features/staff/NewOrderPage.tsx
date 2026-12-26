@@ -1,14 +1,14 @@
 import type { CustomerItem, CustomerMenu, Floor, Order, PaymentPref } from '@brewmez/shared';
 import { formatMoney } from '@brewmez/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Alert, Button, EmptyState, ErrorState, Loading, Select } from '../../components/ui';
-import { api, errorMessage } from '../../lib/api';
+import { api, ApiError, errorMessage } from '../../lib/api';
 import { useStaffEvents } from '../../lib/events';
 import { useOnline } from '../../lib/online';
 import { ItemSheet } from '../customer/ItemSheet';
-import { cartTotal, useCart } from '../customer/store';
+import { cartTotal, STAFF_CART, useCart } from '../customer/store';
 
 /** S7 (16.5): staff take an order at the table; it is accepted with tickets at once. */
 export function NewOrderPage() {
@@ -16,12 +16,10 @@ export function NewOrderPage() {
   const queryClient = useQueryClient();
   const online = useOnline();
   const events = useStaffEvents();
-  const [tableId, setTableId] = useState('');
   const [paymentPref, setPaymentPref] = useState<PaymentPref>('table');
   const [note, setNote] = useState('');
   const [sheetItem, setSheetItem] = useState<CustomerItem | null>(null);
   const [error, setError] = useState<unknown>(null);
-  const idempotencyKey = useRef<string | null>(null);
 
   const floor = useQuery({
     queryKey: ['floor'],
@@ -34,14 +32,27 @@ export function NewOrderPage() {
   });
 
   const lines = useCart((state) => state.lines);
-  const setCartTable = useCart((state) => state.setTable);
+  const cartToken = useCart((state) => state.tableToken);
+  const setStaffTable = useCart((state) => state.setStaffTable);
   const setQuantity = useCart((state) => state.setQuantity);
   const removeLine = useCart((state) => state.remove);
   const clear = useCart((state) => state.clear);
+  const priceChanged = useCart((state) => state.priceChanged);
+
+  // The draft survives a reload with its table. A customer cart on this browser is not a draft.
+  useEffect(() => {
+    if (!useCart.getState().tableToken?.startsWith(STAFF_CART)) setStaffTable('');
+  }, [setStaffTable]);
+  useEffect(() => {
+    if (menu.data) useCart.getState().syncWithMenu(menu.data);
+  }, [menu.data]);
+
+  const draftTableId = cartToken?.startsWith(STAFF_CART) ? cartToken.slice(STAFF_CART.length) : '';
+  const tableId = floor.data?.tables.some((table) => table.id === draftTableId) ? draftTableId : '';
 
   const send = useMutation({
     mutationFn: () => {
-      if (!idempotencyKey.current) idempotencyKey.current = crypto.randomUUID();
+      setError(null);
       return api.post<Order>(
         '/api/s/orders',
         {
@@ -56,21 +67,25 @@ export function NewOrderPage() {
           ...(note.trim() ? { note: note.trim() } : {}),
           paymentPref,
         },
-        { 'idempotency-key': idempotencyKey.current },
+        { 'idempotency-key': useCart.getState().takeOrderKey() },
       );
     },
     onSuccess: async () => {
-      idempotencyKey.current = null;
       clear();
+      setStaffTable('');
       await queryClient.invalidateQueries({ queryKey: ['floor'] });
       navigate('/staff/floor', { replace: true });
     },
-    onError: (caught) => setError(caught),
+    onError: (caught) => {
+      if (caught instanceof ApiError && caught.code === 'idempotency_conflict') {
+        useCart.getState().dropOrderKey();
+      }
+      setError(caught);
+    },
   });
 
   function chooseTable(id: string) {
-    setTableId(id);
-    setCartTable(`staff:${id}`);
+    setStaffTable(id);
     setError(null);
   }
 
@@ -175,7 +190,8 @@ export function NewOrderPage() {
                   <button
                     type="button"
                     aria-label="Remove one"
-                    className="h-10 w-10 rounded border border-slate-300"
+                    className="h-10 w-10 rounded border border-slate-300 disabled:opacity-40"
+                    disabled={line.quantity <= 1}
                     onClick={() => setQuantity(line.key, line.quantity - 1)}
                   >
                     −
@@ -183,7 +199,8 @@ export function NewOrderPage() {
                   <button
                     type="button"
                     aria-label="Add one"
-                    className="h-10 w-10 rounded border border-slate-300"
+                    className="h-10 w-10 rounded border border-slate-300 disabled:opacity-40"
+                    disabled={line.quantity >= 20}
                     onClick={() => setQuantity(line.key, line.quantity + 1)}
                   >
                     +
@@ -221,6 +238,11 @@ export function NewOrderPage() {
           </label>
         </div>
 
+        {priceChanged && (
+          <p role="status" className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            Some prices changed. Please check the new total.
+          </p>
+        )}
         <div className="mt-3 flex items-center justify-between border-t border-slate-200 pt-3">
           <span className="text-lg font-semibold text-slate-900">
             {formatMoney(totalMinor, menuData.currency)}

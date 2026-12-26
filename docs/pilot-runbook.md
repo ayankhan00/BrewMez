@@ -40,6 +40,8 @@ runtime. With neither set, error tracking is off and nothing else changes.
 
 ## First deploy
 
+On a Hostinger VPS, follow [deploy-hostinger-vps.md](deploy-hostinger-vps.md) instead of steps 1 to 5.
+
 1. Provision PostgreSQL 16, a database and two roles: the app role (DML only) and the migration role
    (DDL). Require TLS.
 2. Set the environment variables above. Generate `IP_HASH_SECRET` with

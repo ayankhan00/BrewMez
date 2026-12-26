@@ -195,7 +195,12 @@ function SizesSection({ item }: { item: MenuItem }) {
           !item.sizes.find((size) => size.id === row.id)?.isDefault,
       );
       for (const row of defaulting) {
-        await api.patch(`/api/a/sizes/${row.id}`, { isDefault: true });
+        const original = item.sizes.find((size) => size.id === row.id);
+        // Only an active size can be the default, so a reactivated one is switched on with it.
+        await api.patch(`/api/a/sizes/${row.id}`, {
+          isDefault: true,
+          ...(row.active && !original?.active ? { active: true } : {}),
+        });
       }
       for (const [index, row] of rows.entries()) {
         if (!row.id) {

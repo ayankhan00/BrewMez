@@ -36,6 +36,7 @@ import { withTransaction } from '../../db/tx.js';
 import { logger } from '../../logger.js';
 import { ApiError } from '../../middleware/error.js';
 import { notifyBranch, notifyBranchDevices, notifyDevice } from '../../realtime/notify.js';
+import { byLabel } from '../../sort.js';
 import { parse } from '../../validation.js';
 import { checkOrderLimit, recordOrderCreated } from '../customer/device-limit.js';
 import { getOrderingState } from '../customer/ordering.js';
@@ -81,7 +82,11 @@ async function buildLines(
     repository.loadAttachedGroups(brandId, itemIds),
     repository.loadAttachedOptions(brandId, itemIds),
   ]);
-  const optionById = new Map(attached.map((option) => [option.optionId, option]));
+  // Groups are shared between items, so an option is only identified together with its item.
+  const optionKey = (itemId: string, optionId: string) => `${itemId}:${optionId}`;
+  const optionByKey = new Map(
+    attached.map((option) => [optionKey(option.itemId, option.optionId), option]),
+  );
   const groupsByItem = new Map<string, repository.AttachedGroupRow[]>();
   for (const group of groups) {
     const list = groupsByItem.get(group.itemId);
@@ -92,8 +97,7 @@ async function buildLines(
   const badOptionIds: string[] = [];
   for (const line of items) {
     for (const optionId of line.optionIds) {
-      const option = optionById.get(optionId);
-      if (!option || option.itemId !== line.itemId) badOptionIds.push(optionId);
+      if (!optionByKey.has(optionKey(line.itemId, optionId))) badOptionIds.push(optionId);
     }
   }
   if (badOptionIds.length > 0) {
@@ -124,7 +128,7 @@ async function buildLines(
     const seen = new Set<string>();
     for (const optionId of line.optionIds) {
       if (seen.has(optionId)) {
-        const option = optionById.get(optionId)!;
+        const option = optionByKey.get(optionKey(line.itemId, optionId))!;
         throw new ApiError('option_rules_violated', 'The same option was chosen twice', {
           groupId: [option.groupId],
         });
@@ -132,7 +136,9 @@ async function buildLines(
       seen.add(optionId);
     }
 
-    const chosen = line.optionIds.map((optionId) => optionById.get(optionId)!);
+    const chosen = line.optionIds.map(
+      (optionId) => optionByKey.get(optionKey(line.itemId, optionId))!,
+    );
     const counts = new Map<string, number>();
     for (const option of chosen) {
       counts.set(option.groupId, (counts.get(option.groupId) ?? 0) + 1);
@@ -172,6 +178,27 @@ async function buildLines(
   }
 
   return { lines, subtotalMinor };
+}
+
+function orderFingerprint(
+  lines: Pick<Order['items'][number], 'itemId' | 'sizeId' | 'quantity' | 'optionIds'>[],
+): string {
+  return lines
+    .map((line) =>
+      [line.itemId, line.sizeId, line.quantity, ...[...line.optionIds].sort()].join(','),
+    )
+    .sort()
+    .join(';');
+}
+
+/** A key replayed with a different cart must not answer as if the new cart was ordered. */
+function assertSameCart(existing: Order, items: OrderLineInput[], sameTable = true): void {
+  if (!sameTable || orderFingerprint(existing.items) !== orderFingerprint(items)) {
+    throw new ApiError(
+      'idempotency_conflict',
+      `Your earlier order ${existing.shortCode} was already sent. Check it, then send only what is missing`,
+    );
+  }
 }
 
 function notifyOrder(
@@ -222,7 +249,11 @@ export async function placeOrder(
   }
 
   const existing = await repository.findOrderByIdempotencyKey(device.sessionId, idempotencyKey);
-  if (existing) return { created: false, order: existing };
+  if (existing) {
+    const replay = placeOrderRequestSchema.safeParse(body);
+    if (replay.success) assertSameCart(existing, replay.data.items);
+    return { created: false, order: existing };
+  }
 
   const input: PlaceOrderRequest = parse(placeOrderRequestSchema, body);
 
@@ -284,7 +315,10 @@ export async function placeOrder(
           device.sessionId,
           idempotencyKey,
         );
-        if (retried) return { created: false, order: retried };
+        if (retried) {
+          assertSameCart(retried, input.items);
+          return { created: false, order: retried };
+        }
       }
     }
     throw error;
@@ -391,7 +425,7 @@ export async function getFloor(staff: StaffContext, branchId: string): Promise<F
       minutesWaiting: row.minutesWaiting,
     };
   });
-  const tables: FloorTable[] = tableRows.map((row) => {
+  const tables: FloorTable[] = tableRows.sort(byLabel).map((row) => {
     const staleAfterMs = branch.staleTableHours * 3_600_000;
     const lastActivity = row.lastActivityAt ?? row.openedAt;
     return {
@@ -433,7 +467,7 @@ export async function blockDevice(
 ): Promise<void> {
   const input = parse(blockDeviceRequestSchema, body);
   const durationHours = input.durationHours ?? 24;
-  const revokedDeviceSessionIds = await withTransaction(async (client) => {
+  const { revoked, rejected } = await withTransaction(async (client) => {
     const expiresAt = new Date(Date.now() + durationHours * 3_600_000);
     await repository.upsertBlockedDevice(client, {
       brandId: staff.brandId,
@@ -449,6 +483,20 @@ export async function blockDevice(
       branchId,
       input.clientDeviceId,
     );
+    // The blocked phone's waiting order must not stay in the approval queue.
+    const rejected = await repository.rejectPendingOrdersForDevices(client, revoked, staff.userId);
+    for (const order of rejected) {
+      await writeAudit(client, {
+        brandId: staff.brandId,
+        branchId,
+        actorType: 'staff',
+        actorId: staff.userId,
+        action: 'order.rejected',
+        entityType: 'order',
+        entityId: order.id,
+        meta: { shortCode: order.shortCode, reason: 'other', note: 'Device blocked' },
+      });
+    }
     await writeAudit(client, {
       brandId: staff.brandId,
       branchId,
@@ -464,10 +512,13 @@ export async function blockDevice(
         revokedDeviceSessionIds: revoked,
       },
     });
-    return revoked;
+    return { revoked, rejected };
   });
 
-  for (const deviceSessionId of revokedDeviceSessionIds) {
+  for (const order of rejected) {
+    notifyOrder(branchId, order.deviceSessionId, 'order.updated', order.id, 'rejected');
+  }
+  for (const deviceSessionId of revoked) {
     notifyDevice(deviceSessionId, 'session.revoked', { reason: 'device_blocked' });
   }
 }
@@ -690,11 +741,17 @@ export async function placeStaffOrder(
   body: unknown,
 ): Promise<PlaceOrderResult> {
   const input: StaffOrderRequest = parse(staffOrderRequestSchema, body);
-  const existing = await repository.findStaffOrderByIdempotencyKey(
-    staff.brandId,
-    staff.userId,
-    idempotencyKey,
-  );
+  const findExisting = async (): Promise<Order | null> => {
+    const found = await repository.findStaffOrderByIdempotencyKey(
+      staff.brandId,
+      staff.userId,
+      idempotencyKey,
+    );
+    if (!found) return null;
+    assertSameCart(found.order, input.items, found.tableId === input.tableId);
+    return found.order;
+  };
+  const existing = await findExisting();
   if (existing) return { created: false, order: existing };
 
   const table = await repository.findActiveTableForStaffOrder(
@@ -709,7 +766,7 @@ export async function placeStaffOrder(
   const { lines, subtotalMinor } = await buildLines(staff.brandId, branchId, input.items);
   const totalMinor = subtotalMinor;
 
-  const inserted = await withTransaction(async (client) => {
+  const insert = () => withTransaction(async (client) => {
     const session = await repository.findOrCreateOpenTableSession(
       client,
       staff.brandId,
@@ -728,8 +785,8 @@ export async function placeStaffOrder(
       totalMinor,
       currency: branch.currency,
       pendingOrderTtlMin: 10,
-      businessDayCutoffHour: 4,
-      timezone: 'Asia/Karachi',
+      businessDayCutoffHour: branch.businessDayCutoffHour,
+      timezone: branch.timezone,
       lines,
       source: 'staff',
       status: 'accepted',
@@ -755,6 +812,18 @@ export async function placeStaffOrder(
     });
     return { ...orderInsert, tableId: table.id, tickets };
   });
+
+  let inserted: Awaited<ReturnType<typeof insert>>;
+  try {
+    inserted = await insert();
+  } catch (error) {
+    // A double tap: the other request with this key won the insert.
+    if ((error as { constraint?: string }).constraint === 'orders_staff_idem_uq') {
+      const retried = await findExisting();
+      if (retried) return { created: false, order: retried };
+    }
+    throw error;
+  }
 
   const order = await repository.findOrderByIdForStaff(staff.brandId, branchId, inserted.orderId);
   if (!order) throw new Error('order vanished after staff insert');
@@ -873,6 +942,8 @@ export async function voidOrderLine(
     await repository.voidOrderItem(client, lineId, staff.userId, input.reason);
     await repository.recalculateOrderTotals(client, line.orderId);
     const cancelled = await repository.cancelEmptyTickets(client, line.orderId);
+    // 7.4: voiding the last open ticket finishes the order, the same as serving it.
+    await repository.completeOrderIfAllTicketsDone(client, line.orderId);
     await writeAudit(client, {
       brandId: staff.brandId,
       branchId,

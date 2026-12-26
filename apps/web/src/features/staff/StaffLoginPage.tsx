@@ -1,5 +1,5 @@
 import type { AuthSession } from '@brewmez/shared';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Alert, Button, Input } from '../../components/ui';
@@ -18,12 +18,16 @@ const ROLE_HOME: Record<AuthSession['user']['role'], string> = {
 export function StaffLoginPage() {
   const me = useMe();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   const login = useMutation({
     mutationFn: () => api.post<AuthSession>('/api/s/auth/login', { email, password }),
     onSuccess: (session) => {
+      // Nothing cached for the previous login may show for this one.
+      queryClient.clear();
+      queryClient.setQueryData(['me'], session);
       navigate(ROLE_HOME[session.user.role], { replace: true });
     },
   });

@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ChangePasswordScreen } from '../../components/ChangePasswordScreen';
 import { Button, Loading } from '../../components/ui';
-import { api } from '../../lib/api';
+import { api, ApiError } from '../../lib/api';
 import { useMe } from '../../lib/session';
 
 // A8 (Audit) arrives with its own chunk.
@@ -37,9 +37,12 @@ export function AdminLayout() {
       </main>
     );
   }
-  if (me.isError) {
+  // A dropped connection must not sign anyone out; only a refused session does.
+  const signedOut = me.error instanceof ApiError && me.error.status === 401;
+  if (me.isError && (signedOut || !me.data)) {
     return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
   }
+  if (!me.data) return null;
   if (me.data.user.mustChangePassword) return <ChangePasswordScreen />;
 
   return (

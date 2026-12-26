@@ -56,6 +56,11 @@ export function StationPage() {
     return () => clearInterval(timer);
   }, []);
 
+  // Switching between bar and kitchen starts a new list, not a batch of new tickets.
+  useEffect(() => {
+    seen.current = null;
+  }, [station]);
+
   const newIds = tickets.data
     ?.filter((ticket) => ticket.status === 'new')
     .map((ticket) => ticket.id)

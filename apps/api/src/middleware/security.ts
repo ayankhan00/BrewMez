@@ -9,7 +9,7 @@ export const securityHeaders = helmet({
     directives: {
       defaultSrc: ["'self'"],
       imgSrc: ["'self'", 'data:', 'https:'],
-      connectSrc: ["'self'"],
+      connectSrc: ["'self'", ...(config.webSentryOrigin ? [config.webSentryOrigin] : [])],
       frameAncestors: ["'none'"],
     },
   },

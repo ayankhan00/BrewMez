@@ -73,7 +73,7 @@ export function MenuPage() {
     },
   });
   const reorder = useMutation({
-    mutationFn: (ids: string[]) => api.patch<Category[]>('/api/a/categories/reorder', { ids }),
+    mutationFn: (ids: string[]) => api.post<Category[]>('/api/a/categories/reorder', { ids }),
     onSuccess: () => invalidate('categories'),
   });
   const savePrice = useMutation({
@@ -98,7 +98,8 @@ export function MenuPage() {
         sizes: [
           {
             name: newItem.sizeName.trim() || 'Standard',
-            priceMinor: rupeesToMinor(newItem.price) ?? 0,
+            // The button stays disabled until this is a valid price.
+            priceMinor: rupeesToMinor(newItem.price)!,
           },
         ],
       }),
@@ -277,6 +278,7 @@ export function MenuPage() {
                           <Button
                             variant="secondary"
                             className="px-2 py-1 text-xs"
+                            disabled={rupeesToMinor(priceEdit.value) === null}
                             onClick={() => startConfirm(priceEdit)}
                           >
                             Set
@@ -353,7 +355,12 @@ export function MenuPage() {
               Cancel
             </Button>
             <Button
-              disabled={createItem.isPending || !newItem.name.trim() || !selectedId}
+              disabled={
+                createItem.isPending ||
+                !newItem.name.trim() ||
+                !selectedId ||
+                rupeesToMinor(newItem.price) === null
+              }
               onClick={() => selectedId && createItem.mutate(selectedId)}
             >
               Create item

@@ -71,7 +71,9 @@ export function ItemSheet({
     const count = (chosen[group.id] ?? []).length;
     return count < group.minSelect || count > group.maxSelect;
   });
-  const canAdd = item.available && orderingOpen && Boolean(size) && !brokenGroup;
+  const soldOutOption = chosenOptions.find((entry) => !entry.option.available)?.option;
+  const canAdd =
+    item.available && orderingOpen && Boolean(size) && !brokenGroup && !soldOutOption;
 
   function toggle(group: CustomerOptionGroup, optionId: string) {
     setChosen((current) => {
@@ -158,8 +160,11 @@ export function ItemSheet({
             <div className="mt-2 space-y-1">
               {group.options.map((option) => {
                 const picked = (chosen[group.id] ?? []).includes(option.id);
-                const atMax = (chosen[group.id] ?? []).length >= group.maxSelect && !picked;
-                const disabled = !option.available || atMax;
+                // A single choice switches to the new option, so only longer lists fill up.
+                const atMax =
+                  group.maxSelect > 1 && (chosen[group.id] ?? []).length >= group.maxSelect;
+                // A picked option stays clickable, or one that just sold out could not be removed.
+                const disabled = !picked && (!option.available || atMax);
                 return (
                   <label
                     key={option.id}
@@ -169,7 +174,8 @@ export function ItemSheet({
                   >
                     <span className="flex items-center gap-2">
                       <input
-                        type={group.maxSelect === 1 ? 'radio' : 'checkbox'}
+                        // A radio cannot be cleared, so it is only used when one choice is required.
+                        type={group.maxSelect === 1 && group.minSelect === 1 ? 'radio' : 'checkbox'}
                         name={`option-${group.id}`}
                         checked={picked}
                         disabled={disabled}
@@ -230,6 +236,12 @@ export function ItemSheet({
         {brokenGroup && (
           <p className="mt-3 text-xs text-amber-700">
             {brokenGroup.name}: {ruleLabel(brokenGroup)}.
+          </p>
+        )}
+
+        {soldOutOption && (
+          <p className="mt-3 text-xs text-amber-700">
+            {soldOutOption.name} just sold out. Please choose something else.
           </p>
         )}
 

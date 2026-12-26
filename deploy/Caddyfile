@@ -1,0 +1,9 @@
+# Caddy gets and renews the HTTPS certificate by itself once DNS points here.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
