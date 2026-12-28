@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { ChangePasswordScreen } from '../../components/ChangePasswordScreen';
+import { Icon } from '../../components/icons';
 import { Button, Loading } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
 import { useStaffEvents } from '../../lib/events';
@@ -76,12 +77,14 @@ export function StaffLayout() {
   const isFloorRole = user.role === 'floor' || user.role === 'manager' || user.role === 'owner';
 
   return (
-    <div className="flex min-h-full flex-col bg-slate-100">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2">
+    <div className="flex min-h-full flex-col">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-white px-4 py-2">
         <div className="flex items-center gap-3">
-          <span className="text-sm font-semibold text-slate-900">{brand.name}</span>
-          <span className="text-xs text-slate-500 capitalize">{user.role}</span>
-          <span className="inline-flex items-center gap-1 text-xs text-slate-600">
+          <span className="flex items-center gap-2 text-lg font-bold tracking-tight text-stone-900">
+            <Icon name="cup" className="h-6 w-6 text-brand-700" />
+            {brand.name}</span>
+          <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-700 capitalize">{user.role}</span>
+          <span className="inline-flex items-center gap-1 text-xs text-stone-600">
             <span
               aria-hidden
               className={`h-2 w-2 rounded-full ${events.unstable ? 'bg-amber-500' : 'bg-green-500'}`}
@@ -91,7 +94,8 @@ export function StaffLayout() {
         </div>
         <div className="flex items-center gap-2">
           <Button
-            variant={soundOn ? 'primary' : 'secondary'}
+            variant="secondary"
+            aria-pressed={soundOn}
             className="min-h-14"
             onClick={() => {
               if (soundOn) {
@@ -104,6 +108,7 @@ export function StaffLayout() {
               setSoundOn(true);
             }}
           >
+            <Icon name={soundOn ? 'sound' : 'mute'} />
             {soundOn ? 'Sound on' : 'Sound off'}
           </Button>
           <Button
@@ -112,12 +117,16 @@ export function StaffLayout() {
             onClick={() => logout.mutate()}
             disabled={logout.isPending}
           >
+            <Icon name="logout" />
             Log out
           </Button>
         </div>
       </header>
 
-      <nav className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2">
+      <nav
+        aria-label="Staff screens"
+        className="no-scrollbar sticky top-0 z-20 flex gap-2 overflow-x-auto border-b border-stone-200 bg-white px-4 py-2"
+      >
         {isFloorRole && (
           <>
             <StaffNav to="/staff/floor" label="Floor" />
@@ -133,13 +142,14 @@ export function StaffLayout() {
       {!soundOn && (
         <button
           type="button"
-          className="bg-amber-100 px-4 py-2 text-left text-sm text-amber-900"
+          className="flex min-h-12 items-center gap-2 bg-amber-100 px-4 text-left text-sm font-medium text-amber-900 hover:bg-amber-200"
           onClick={() => {
             unlockSound();
             playChime();
             setSoundOn(true);
           }}
         >
+          <Icon name="mute" />
           Tap to enable sound for new orders.
         </button>
       )}
@@ -162,8 +172,8 @@ function StaffNav({ to, label }: { to: string; label: string }) {
     <NavLink
       to={to}
       className={({ isActive }) =>
-        `inline-flex min-h-14 items-center rounded-md px-4 text-sm font-medium ${
-          isActive ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'
+        `inline-flex min-h-14 shrink-0 items-center rounded-xl px-5 text-base font-semibold transition ${
+          isActive ? 'bg-brand-700 text-white' : 'text-stone-700 hover:bg-stone-100'
         }`
       }
     >

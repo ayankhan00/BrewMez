@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BrewMez">
-  <rect width="512" height="512" fill="#1f2937"/>
+  <rect width="512" height="512" fill="#743c1c"/>
   <g transform="translate(128 128) scale(0.5)">
     <path d="M144 176h192v112a96 96 0 0 1-96 96h0a96 96 0 0 1-96-96z" fill="none" stroke="#ffffff" stroke-width="28" stroke-linejoin="round"/>
     <path d="M336 200h24a48 48 0 0 1 0 96h-24" fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/>

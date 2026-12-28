@@ -3,7 +3,8 @@ import { formatMoney } from '@brewmez/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { Alert, Button, EmptyState, ErrorState, Loading } from '../../components/ui';
+import { Icon } from '../../components/icons';
+import { Alert, Button, EmptyState, ErrorState, Loading, OfflineBanner } from '../../components/ui';
 import { api, ApiError, errorMessage } from '../../lib/api';
 import { fetchMenu } from '../../lib/customer-api';
 import { useCustomerEvents } from '../../lib/events';
@@ -146,20 +147,17 @@ export function CartPage() {
 
   return (
     <main className="mx-auto min-h-full w-full max-w-2xl bg-white pb-8">
-      {!online && (
-        <div className="bg-slate-900 px-4 py-2 text-center text-sm text-white">
-          You are offline. Some things may not update.
-        </div>
-      )}
+      {!online && <OfflineBanner />}
 
-      <header className="border-b border-slate-200 px-4 py-3">
+      <header className="border-b border-stone-200 px-4 py-3">
         <div className="flex items-center justify-between gap-2">
-          <Link to="/menu" className="text-sm text-slate-600 underline">
+          <Link to="/menu" className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
+            <Icon name="back" />
             Back to menu
           </Link>
-          <p className="text-xs text-slate-500">Table {session.tableLabel}</p>
+          <p className="rounded-full bg-stone-100 px-3 py-1 text-sm font-medium text-stone-700">Table {session.tableLabel}</p>
         </div>
-        <h1 className="mt-2 text-lg font-semibold text-slate-900">Your cart</h1>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900">Your cart</h1>
       </header>
 
       {!data.ordering.open && (
@@ -173,7 +171,7 @@ export function CartPage() {
           <EmptyState>Your cart is empty.</EmptyState>
           <Link
             to="/menu"
-            className="mt-4 inline-flex rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white"
+            className="mt-4 inline-flex min-h-12 items-center rounded-lg bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800"
           >
             Browse the menu
           </Link>
@@ -207,7 +205,7 @@ export function CartPage() {
             </div>
           )}
 
-          <ul className="divide-y divide-slate-100 px-4">
+          <ul className="divide-y divide-stone-100 px-4">
             {lines.map((line) => {
               const soldOut = lineHasSoldOut(line);
               const item = findItem(data, line.itemId);
@@ -218,15 +216,15 @@ export function CartPage() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="font-medium text-slate-900">{line.itemName}</p>
-                      <p className="text-sm text-slate-500">
+                      <p className="text-base font-semibold text-stone-900">{line.itemName}</p>
+                      <p className="text-sm text-stone-600">
                         {line.sizeName}
                         {line.optionNames.length > 0 && ` · ${line.optionNames.join(', ')}`}
                       </p>
-                      {line.note && <p className="mt-1 text-xs text-slate-500">{line.note}</p>}
+                      {line.note && <p className="mt-1 text-xs text-stone-500">{line.note}</p>}
                       {soldOut && <p className="mt-1 text-xs text-red-700">Sold out</p>}
                     </div>
-                    <p className="shrink-0 text-sm font-medium text-slate-900">
+                    <p className="shrink-0 text-base font-semibold text-stone-900 tabular-nums">
                       {formatMoney(line.unitPriceMinor * line.quantity, data.currency)}
                     </p>
                   </div>
@@ -235,26 +233,26 @@ export function CartPage() {
                       <button
                         type="button"
                         aria-label={`Fewer ${line.itemName}`}
-                        className="h-8 w-8 rounded-full border border-slate-300"
+                        className="flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
                         disabled={line.quantity <= 1}
                         onClick={() => setQuantity(line.key, Math.max(1, line.quantity - 1))}
                       >
-                        −
+                        <Icon name="minus" />
                       </button>
-                      <span className="w-5 text-center text-sm">{line.quantity}</span>
+                      <span className="w-7 text-center text-base font-semibold tabular-nums">{line.quantity}</span>
                       <button
                         type="button"
                         aria-label={`More ${line.itemName}`}
-                        className="h-8 w-8 rounded-full border border-slate-300"
+                        className="flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
                         disabled={line.quantity >= 20}
                         onClick={() => setQuantity(line.key, Math.min(20, line.quantity + 1))}
                       >
-                        +
+                        <Icon name="plus" />
                       </button>
                     </div>
                     <button
                       type="button"
-                      className="text-sm text-slate-600 underline"
+                      className="ml-auto min-h-11 rounded-lg px-3 text-sm font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-40"
                       disabled={!item}
                       onClick={() => item && setEditLine(line)}
                     >
@@ -262,7 +260,7 @@ export function CartPage() {
                     </button>
                     <button
                       type="button"
-                      className="text-sm text-red-700 underline"
+                      className="min-h-11 rounded-lg px-3 text-sm font-medium text-red-700 hover:bg-red-50"
                       onClick={() => removeLine(line.key)}
                     >
                       Remove
@@ -273,13 +271,13 @@ export function CartPage() {
             })}
           </ul>
 
-          <div className="border-t border-slate-200 px-4 pt-4">
-            <label className="text-sm font-semibold text-slate-900" htmlFor="order-note">
+          <div className="border-t border-stone-200 px-4 pt-4">
+            <label className="text-base font-semibold text-stone-900" htmlFor="order-note">
               Order note
             </label>
             <textarea
               id="order-note"
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 text-base"
               maxLength={300}
               rows={2}
               placeholder="Anything the staff should know?"
@@ -287,18 +285,19 @@ export function CartPage() {
               onChange={(event) => setNote(event.target.value)}
             />
 
-            <fieldset className="mt-4">
-              <legend className="text-sm font-semibold text-slate-900">Payment</legend>
-              <div className="mt-2 space-y-1">
+            <fieldset className="mt-6">
+              <legend className="text-base font-semibold text-stone-900">Payment</legend>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {[
                   { value: 'table' as const, label: 'Pay at table' },
                   { value: 'counter' as const, label: 'Pay at counter' },
                 ].map((choice) => (
                   <label
                     key={choice.value}
-                    className="flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-sm"
+                    className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-stone-200 px-4 text-base font-medium transition has-checked:border-brand-600 has-checked:bg-brand-50"
                   >
                     <input
+                      className="h-5 w-5 shrink-0"
                       type="radio"
                       name="payment-pref"
                       value={choice.value}
@@ -316,16 +315,16 @@ export function CartPage() {
                 Some prices changed. Please check the new total.
               </p>
             )}
-            <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-4">
-              <span className="text-sm text-slate-600">Total</span>
-              <span className="text-lg font-semibold text-slate-900">
+            <div className="mt-5 flex items-center justify-between border-t border-stone-200 pt-4">
+              <span className="text-base text-stone-600">Total</span>
+              <span className="text-2xl font-bold text-stone-900 tabular-nums">
                 {formatMoney(totalMinor, data.currency)}
               </span>
             </div>
-            <p className="mt-2 text-xs text-slate-500">{taxNote(session.taxRules)}</p>
+            <p className="mt-2 text-xs text-stone-500">{taxNote(session.taxRules)}</p>
 
             <Button
-              className="mt-3 w-full py-3"
+              className="mt-4 min-h-14 w-full rounded-xl text-base!"
               disabled={
                 sending || !online || !paymentPref || !data.ordering.open || hasSoldOut
               }
@@ -334,7 +333,7 @@ export function CartPage() {
               {sending ? 'Sending order…' : 'Send order to staff'}
             </Button>
             {!paymentPref && (
-              <p className="mt-2 text-center text-xs text-slate-500">Choose how you will pay.</p>
+              <p className="mt-2 text-center text-sm text-stone-600">Choose how you will pay.</p>
             )}
           </div>
         </>

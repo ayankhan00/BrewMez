@@ -23,9 +23,9 @@ function ageMinutes(createdAt: string, now: number): number {
 }
 
 function ageTone(minutes: number): string {
-  if (minutes >= 10) return 'border-red-400 bg-red-50';
+  if (minutes >= 10) return 'border-red-500 bg-red-50';
   if (minutes >= 5) return 'border-amber-400 bg-amber-50';
-  return 'border-slate-200 bg-white';
+  return 'border-stone-300 bg-white';
 }
 
 /** S3 (10.2): New, Preparing and Ready for one station, one-tap Start and Ready. */
@@ -106,8 +106,8 @@ export function StationPage() {
       {Boolean(actionError) && <Alert tone="error">{errorMessage(actionError)}</Alert>}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold text-slate-900">{STATION_LABEL[station]} station</h1>
-        <Button className="min-h-14" onClick={() => setSoldOutOpen(true)}>
+        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">{STATION_LABEL[station]} station</h1>
+        <Button variant="secondary" className="min-h-14" onClick={() => setSoldOutOpen(true)}>
           Sold out
         </Button>
       </div>
@@ -116,41 +116,41 @@ export function StationPage() {
         {COLUMNS.map((column) => {
           const columnTickets = list.filter((ticket) => ticket.status === column.status);
           return (
-            <section key={column.status} className="rounded-lg bg-slate-200/60 p-2">
-              <h2 className="px-1 py-1 text-sm font-semibold text-slate-700">
+            <section key={column.status} className="rounded-2xl bg-stone-200/50 p-3">
+              <h2 className="px-1 pb-3 text-lg font-bold text-stone-900">
                 {column.title} ({columnTickets.length})
               </h2>
               {columnTickets.length === 0 ? (
                 <EmptyState>Nothing here.</EmptyState>
               ) : (
-                <ul className="space-y-2">
+                <ul className="space-y-3">
                   {columnTickets.map((ticket) => {
                     const minutes = ageMinutes(ticket.createdAt, now);
                     return (
-                      <li key={ticket.id} className={`rounded-lg border p-3 ${ageTone(minutes)}`}>
+                      <li key={ticket.id} className={`rounded-xl border-l-4 border-y border-r p-4 shadow-card ${ageTone(minutes)}`}>
                         <div className="flex items-start justify-between gap-2">
-                          <p className="font-semibold text-slate-900">
+                          <p className="text-lg font-bold text-stone-900">
                             Table {ticket.tableLabel} · {ticket.shortCode}
                           </p>
                           <span
-                            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                            className={`shrink-0 rounded-full px-2.5 py-1 text-sm font-semibold tabular-nums ${
                               minutes >= 10
-                                ? 'bg-red-600 text-white'
+                                ? 'bg-red-700 text-white'
                                 : minutes >= 5
-                                  ? 'bg-amber-500 text-white'
-                                  : 'bg-slate-200 text-slate-700'
+                                  ? 'bg-amber-200 text-amber-950'
+                                  : 'bg-stone-200 text-stone-700'
                             }`}
                           >
                             {minutes} min
                           </span>
                         </div>
-                        <ul className="mt-2 space-y-1 text-sm text-slate-800">
+                        <ul className="mt-3 space-y-2 text-base text-stone-800">
                           {ticket.items.map((line) => (
                             <li key={line.id}>
-                              <span className="font-medium">
+                              <span className="font-semibold">
                                 {line.quantity}× {line.itemName}
                               </span>{' '}
-                              <span className="text-slate-600">({line.sizeName})</span>
+                              <span className="text-stone-600">({line.sizeName})</span>
                               {line.options.length > 0 && (
                                 <span className="font-semibold">
                                   {' '}
@@ -158,7 +158,7 @@ export function StationPage() {
                                 </span>
                               )}
                               {line.note && (
-                                <span className="mt-0.5 block rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">
+                                <span className="mt-1 block rounded-lg bg-amber-100 px-2 py-1 text-sm font-semibold text-amber-950">
                                   {line.note}
                                 </span>
                               )}
@@ -167,7 +167,7 @@ export function StationPage() {
                         </ul>
                         {canMove && column.status === 'new' && (
                           <Button
-                            className="mt-2 min-h-14 w-full"
+                            className="mt-3 min-h-14 w-full text-base!"
                             disabled={!online || move.isPending}
                             onClick={() => move.mutate({ id: ticket.id, to: 'preparing' })}
                           >
@@ -176,7 +176,7 @@ export function StationPage() {
                         )}
                         {canMove && column.status === 'preparing' && (
                           <Button
-                            className="mt-2 min-h-14 w-full bg-green-600 hover:bg-green-700"
+                            variant="success" className="mt-3 min-h-14 w-full"
                             disabled={!online || move.isPending}
                             onClick={() => move.mutate({ id: ticket.id, to: 'ready' })}
                           >

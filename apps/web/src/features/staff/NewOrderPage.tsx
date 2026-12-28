@@ -105,14 +105,14 @@ export function NewOrderPage() {
       {Boolean(error) && <Alert tone="error">{errorMessage(error)}</Alert>}
 
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold text-slate-900">New order</h1>
-        <Link to="/staff/floor" className="text-sm text-slate-600 underline">
+        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">New order</h1>
+        <Link to="/staff/floor" className="text-sm text-stone-600 underline">
           Back to floor
         </Link>
       </div>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-4">
-        <h2 className="text-sm font-semibold text-slate-900">Choose a table</h2>
+      <section className="rounded-xl border border-stone-200 bg-white p-4 shadow-card">
+        <h2 className="text-sm font-semibold text-stone-900">Choose a table</h2>
         <ul className="mt-2 flex flex-wrap gap-2">
           {floorData.tables.map((table) => (
             <li key={table.id}>
@@ -121,8 +121,8 @@ export function NewOrderPage() {
                 onClick={() => chooseTable(table.id)}
                 className={`min-h-14 rounded-md border px-4 text-sm ${
                   tableId === table.id
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-300 bg-white text-slate-800'
+                    ? 'border-brand-700 bg-brand-700 text-white'
+                    : 'border-stone-300 bg-white text-stone-800'
                 }`}
               >
                 {table.label}
@@ -132,8 +132,8 @@ export function NewOrderPage() {
         </ul>
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-4">
-        <h2 className="text-sm font-semibold text-slate-900">Menu</h2>
+      <section className="rounded-xl border border-stone-200 bg-white p-4 shadow-card">
+        <h2 className="text-sm font-semibold text-stone-900">Menu</h2>
         {menuData.categories.length === 0 ? (
           <div className="mt-2">
             <EmptyState>The menu is empty.</EmptyState>
@@ -141,7 +141,7 @@ export function NewOrderPage() {
         ) : (
           menuData.categories.map((category) => (
             <div key={category.id} className="mt-3">
-              <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+              <p className="text-xs font-semibold tracking-wide text-stone-500 uppercase">
                 {category.name}
               </p>
               <ul>
@@ -150,17 +150,17 @@ export function NewOrderPage() {
                     <button
                       type="button"
                       onClick={() => setSheetItem(item)}
-                      className="flex w-full items-center justify-between gap-3 border-b border-slate-100 py-3 text-left"
+                      className="flex w-full items-center justify-between gap-3 border-b border-stone-100 py-3 text-left"
                     >
                       <span>
-                        <span className="font-medium text-slate-900">{item.name}</span>
+                        <span className="font-medium text-stone-900">{item.name}</span>
                         {!item.available && (
-                          <span className="ml-2 rounded bg-slate-200 px-2 py-0.5 text-xs text-slate-600">
+                          <span className="ml-2 rounded bg-stone-200 px-2 py-0.5 text-xs text-stone-600">
                             Sold out
                           </span>
                         )}
                       </span>
-                      <span className="text-sm text-slate-700">
+                      <span className="text-sm text-stone-700">
                         {formatMoney(Math.min(...item.sizes.map((size) => size.priceMinor)), menuData.currency)}
                       </span>
                     </button>
@@ -172,14 +172,14 @@ export function NewOrderPage() {
         )}
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-4">
-        <h2 className="text-sm font-semibold text-slate-900">This order</h2>
+      <section className="rounded-xl border border-stone-200 bg-white p-4 shadow-card">
+        <h2 className="text-sm font-semibold text-stone-900">This order</h2>
         {lines.length === 0 ? (
           <div className="mt-2">
             <EmptyState>Add items from the menu.</EmptyState>
           </div>
         ) : (
-          <ul className="mt-2 divide-y divide-slate-100">
+          <ul className="mt-2 divide-y divide-stone-100">
             {lines.map((line) => (
               <li key={line.key} className="flex items-center justify-between gap-3 py-2 text-sm">
                 <span>
@@ -190,7 +190,7 @@ export function NewOrderPage() {
                   <button
                     type="button"
                     aria-label="Remove one"
-                    className="h-10 w-10 rounded border border-slate-300 disabled:opacity-40"
+                    className="h-14 w-14 rounded-lg border text-lg border-stone-300 disabled:opacity-40"
                     disabled={line.quantity <= 1}
                     onClick={() => setQuantity(line.key, line.quantity - 1)}
                   >
@@ -199,7 +199,7 @@ export function NewOrderPage() {
                   <button
                     type="button"
                     aria-label="Add one"
-                    className="h-10 w-10 rounded border border-slate-300 disabled:opacity-40"
+                    className="h-14 w-14 rounded-lg border text-lg border-stone-300 disabled:opacity-40"
                     disabled={line.quantity >= 20}
                     onClick={() => setQuantity(line.key, line.quantity + 1)}
                   >
@@ -228,12 +228,12 @@ export function NewOrderPage() {
             <option value="counter">Pay at counter</option>
           </Select>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-slate-700">Order note</span>
+            <span className="mb-1 block font-medium text-stone-700">Order note</span>
             <textarea
               value={note}
               maxLength={300}
               onChange={(event) => setNote(event.target.value)}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
             />
           </label>
         </div>
@@ -243,8 +243,8 @@ export function NewOrderPage() {
             Some prices changed. Please check the new total.
           </p>
         )}
-        <div className="mt-3 flex items-center justify-between border-t border-slate-200 pt-3">
-          <span className="text-lg font-semibold text-slate-900">
+        <div className="mt-3 flex items-center justify-between border-t border-stone-200 pt-3">
+          <span className="text-lg font-semibold text-stone-900">
             {formatMoney(totalMinor, menuData.currency)}
           </span>
           <Button

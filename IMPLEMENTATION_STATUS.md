@@ -797,6 +797,10 @@ Exit: every row above ticked, no `blocks` issue open, then write the R2 plan fro
 77. **The free test environment is Railway plus Supabase** (`docs/deploy-railway-free.md`), because
     Render and Northflank ask for a bank card. Same image; the database there is PostgreSQL 17 and its
     public web API is off. The image compiles `argon2` when its prebuilt binary is refused.
+78. **The web app has one café theme** (`apps/web/src/styles.css`): warm neutrals from Tailwind's
+    `stone` scale, `brand-*` for actions and selected states, line icons in `components/icons.tsx`,
+    no web fonts. Buttons that confirm use `variant="success"`. The phone that ordered now also gets
+    `ticket.updated`, so its tracker shows Preparing and Ready without a refresh.
 
 ## Owner answers (recorded 2026-12-04)
 

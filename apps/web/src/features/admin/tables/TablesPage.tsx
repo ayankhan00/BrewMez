@@ -121,7 +121,7 @@ export function TablesPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold text-slate-900">Tables</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Tables</h1>
         <Button variant="secondary" onClick={printAll} disabled={tables.data.length === 0}>
           Print all
         </Button>
@@ -157,7 +157,7 @@ export function TablesPage() {
       ) : (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {tables.data.map((table) => (
-            <div key={table.id} className="rounded-lg border border-slate-200 bg-white p-4">
+            <div key={table.id} className="rounded-xl border border-stone-200 bg-white p-4 shadow-card">
               {renaming?.id === table.id ? (
                 <form
                   className="flex items-end gap-2"
@@ -179,7 +179,7 @@ export function TablesPage() {
                 </form>
               ) : (
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-base font-semibold text-slate-900">{table.label}</p>
+                  <p className="text-base font-semibold text-stone-900">{table.label}</p>
                   <Toggle
                     checked={table.active}
                     label={table.active ? 'Active' : 'Inactive'}
@@ -188,7 +188,7 @@ export function TablesPage() {
                 </div>
               )}
 
-              <p className="mt-2 truncate text-xs text-slate-500" title={table.qrUrl}>
+              <p className="mt-2 truncate text-xs text-stone-500" title={table.qrUrl}>
                 {table.qrUrl}
               </p>
 
@@ -235,7 +235,7 @@ export function TablesPage() {
           </>
         }
       >
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-stone-700">
           Every printed copy of the old code for {rotateTarget?.label} stops working at once, and
           phones already sitting at this table must scan again. Print the new code before you start.
         </p>

@@ -60,7 +60,7 @@ export function OptionGroupsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold text-slate-900">Option groups</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Option groups</h1>
 
       <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
         <Section title="Groups">
@@ -71,11 +71,11 @@ export function OptionGroupsPage() {
                   type="button"
                   onClick={() => setSelectedId(group.id)}
                   className={`w-full rounded-md px-2 py-2 text-left text-sm ${
-                    group.id === selected?.id ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'
+                    group.id === selected?.id ? 'bg-brand-700 text-white' : 'hover:bg-stone-100'
                   }`}
                 >
                   {group.name}
-                  <span className={`ml-1 text-xs ${group.id === selected?.id ? 'text-slate-300' : 'text-slate-500'}`}>
+                  <span className={`ml-1 text-xs ${group.id === selected?.id ? 'text-stone-300' : 'text-stone-500'}`}>
                     {group.minSelect}–{group.maxSelect}
                   </span>
                 </button>
@@ -85,7 +85,7 @@ export function OptionGroupsPage() {
           {groups.data.length === 0 && <EmptyState>No groups yet.</EmptyState>}
 
           <form
-            className="mt-4 space-y-2 border-t border-slate-200 pt-4"
+            className="mt-4 space-y-2 border-t border-stone-200 pt-4"
             onSubmit={(event) => {
               event.preventDefault();
               if (newGroup.name.trim()) createGroup.mutate();
@@ -204,7 +204,7 @@ function GroupEditor({ group, usedBy }: { group: OptionGroup; usedBy: string[] }
         />
       </div>
 
-      <p className="mt-3 text-xs text-slate-500">
+      <p className="mt-3 text-xs text-stone-500">
         Used by: {usedBy.length > 0 ? usedBy.join(', ') : 'no item yet'}
       </p>
 
@@ -222,10 +222,10 @@ function GroupEditor({ group, usedBy }: { group: OptionGroup; usedBy: string[] }
         </Button>
       </div>
 
-      <h3 className="mt-6 text-sm font-semibold text-slate-900">Options</h3>
+      <h3 className="mt-6 text-sm font-semibold text-stone-900">Options</h3>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="text-xs tracking-wide text-slate-500 uppercase">
+          <thead className="text-xs tracking-wide text-stone-500 uppercase">
             <tr>
               <th className="pb-2">Name</th>
               <th className="pb-2">Extra (Rs.)</th>
@@ -242,7 +242,7 @@ function GroupEditor({ group, usedBy }: { group: OptionGroup; usedBy: string[] }
       </div>
 
       <form
-        className="mt-4 grid gap-2 border-t border-slate-200 pt-4 md:grid-cols-[1fr_140px_auto]"
+        className="mt-4 grid gap-2 border-t border-stone-200 pt-4 md:grid-cols-[1fr_140px_auto]"
         onSubmit={(event) => {
           event.preventDefault();
           if (newOption.name.trim() && extraToMinor(newOption.delta) !== null) addOption.mutate();
@@ -294,11 +294,11 @@ function OptionRow({ option }: { option: MenuOption }) {
   });
 
   return (
-    <tr className="border-t border-slate-100">
+    <tr className="border-t border-stone-100">
       <td className="py-2 pr-2">
         <input
           aria-label="Option name"
-          className="w-full rounded-md border border-slate-300 px-2 py-1 text-sm"
+          className="w-full rounded-md border border-stone-300 px-2 py-1 text-sm"
           value={form.name}
           onChange={(event) => setForm({ ...form, name: event.target.value })}
         />
@@ -307,7 +307,7 @@ function OptionRow({ option }: { option: MenuOption }) {
         <input
           aria-label="Extra price in rupees"
           inputMode="decimal"
-          className="w-24 rounded-md border border-slate-300 px-2 py-1 text-sm"
+          className="w-24 rounded-md border border-stone-300 px-2 py-1 text-sm"
           value={form.delta}
           onChange={(event) => setForm({ ...form, delta: event.target.value })}
         />
@@ -323,7 +323,7 @@ function OptionRow({ option }: { option: MenuOption }) {
         {saved && !save.isPending ? (
           <span className="mr-2 text-xs text-green-700">Saved</span>
         ) : (
-          <span className="mr-2 text-xs text-slate-500">{formatMoney(option.priceDeltaMinor)}</span>
+          <span className="mr-2 text-xs text-stone-500">{formatMoney(option.priceDeltaMinor)}</span>
         )}
         <Button
           variant="secondary"

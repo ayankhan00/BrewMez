@@ -157,7 +157,7 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold text-slate-900">Settings</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Settings</h1>
 
       {save.isError && <Alert>{errorMessage(save.error)}</Alert>}
       {!isOwner && (
@@ -354,7 +354,7 @@ export function SettingsPage() {
         <div className="mt-3 space-y-2">
           {DAYS.map(([day, label]) => (
             <div key={day} className="flex flex-wrap items-center gap-3 text-sm">
-              <span className="w-24 text-slate-700">{label}</span>
+              <span className="w-24 text-stone-700">{label}</span>
               <Toggle
                 label="Closed"
                 checked={form.hours[day].closed}
@@ -369,7 +369,7 @@ export function SettingsPage() {
               <input
                 type="time"
                 aria-label={`${label} opens`}
-                className="rounded-md border border-slate-300 px-2 py-1 text-sm disabled:bg-slate-100"
+                className="rounded-md border border-stone-300 px-2 py-1 text-sm disabled:bg-stone-100"
                 value={form.hours[day].open}
                 disabled={!form.enforceHours || form.hours[day].closed}
                 onChange={(event) =>
@@ -379,11 +379,11 @@ export function SettingsPage() {
                   })
                 }
               />
-              <span className="text-slate-500">to</span>
+              <span className="text-stone-500">to</span>
               <input
                 type="time"
                 aria-label={`${label} closes`}
-                className="rounded-md border border-slate-300 px-2 py-1 text-sm disabled:bg-slate-100"
+                className="rounded-md border border-stone-300 px-2 py-1 text-sm disabled:bg-stone-100"
                 value={form.hours[day].close}
                 disabled={!form.enforceHours || form.hours[day].closed}
                 onChange={(event) =>

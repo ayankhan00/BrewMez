@@ -3,7 +3,8 @@ import { formatMoney } from '@brewmez/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { EmptyState, ErrorState, Loading, UnstableBanner } from '../../components/ui';
+import { Icon } from '../../components/icons';
+import { EmptyState, ErrorState, Loading, OfflineBanner, UnstableBanner } from '../../components/ui';
 import { ApiError } from '../../lib/api';
 import { fetchMenu } from '../../lib/customer-api';
 import { useCustomerEvents } from '../../lib/events';
@@ -29,6 +30,7 @@ export function CustomerMenuPage() {
   const { unstable } = useCustomerEvents(Boolean(qrToken));
   const [search, setSearch] = useState('');
   const [sheetItem, setSheetItem] = useState<CustomerItem | null>(null);
+  const [activeCategory, setActiveCategory] = useState('');
   const lines = useCart((state) => state.lines);
 
   useEffect(() => {
@@ -45,6 +47,26 @@ export function CustomerMenuPage() {
   useEffect(() => {
     if (menu.data) useCart.getState().syncWithMenu(menu.data);
   }, [menu.data]);
+
+  // The chip for the section under the header stays highlighted while the menu scrolls.
+  useEffect(() => {
+    if (!menu.data) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const top = entries.find((entry) => entry.isIntersecting);
+        if (top) setActiveCategory(top.target.id.replace('category-', ''));
+      },
+      { rootMargin: '-190px 0px -70% 0px' },
+    );
+    document.querySelectorAll('[id^="category-"]').forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [menu.data, search]);
+
+  useEffect(() => {
+    const chip = document.getElementById(`chip-${activeCategory}`);
+    const row = chip?.parentElement;
+    if (chip && row) row.scrollTo({ left: chip.offsetLeft - 16, behavior: 'smooth' });
+  }, [activeCategory]);
 
   if (!session) return <Navigate to="/" replace />;
 
@@ -85,44 +107,76 @@ export function CustomerMenuPage() {
     .filter((category) => category.items.length > 0);
 
   return (
-    <main className="mx-auto min-h-full w-full max-w-2xl bg-white pb-28">
-      {!online && (
-        <div className="bg-slate-900 px-4 py-2 text-center text-sm text-white">
-          You are offline. Some things may not update.
-        </div>
-      )}
+    <main className="mx-auto min-h-full w-full max-w-2xl bg-white pb-32">
+      {!online && <OfflineBanner />}
       {unstable && <UnstableBanner />}
 
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
+      <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/95 pt-3 backdrop-blur">
+        <div className="flex items-center justify-between gap-2 px-4">
+          <div className="flex min-w-0 items-center gap-3">
             {session.brand.logoUrl && (
-              <img src={session.brand.logoUrl} alt="" className="h-9 w-9 rounded-lg object-cover" />
+              <img src={session.brand.logoUrl} alt="" className="h-11 w-11 rounded-xl object-cover" />
             )}
             <div className="min-w-0">
               <p
-                className="truncate text-sm font-semibold"
+                className="truncate text-lg leading-tight font-bold tracking-tight"
                 style={{ color: session.brand.primaryColor }}
               >
                 {session.brand.name}
               </p>
-              <p className="truncate text-xs text-slate-500">
+              <p className="truncate text-sm text-stone-600">
                 Table {session.tableLabel} · {session.branchName}
               </p>
             </div>
           </div>
-          <Link to="/orders" className="shrink-0 text-xs text-slate-600 underline">
+          <Link to="/orders" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-stone-300 px-4 text-sm font-medium text-stone-800 transition hover:bg-stone-100"
+          >
+            <Icon name="receipt" className="h-4 w-4" />
             Orders
           </Link>
         </div>
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search the menu"
-          aria-label="Search the menu"
-          className="mt-3 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-        />
+        <div className="relative mt-3 px-4">
+          <Icon
+            name="search"
+            className="pointer-events-none absolute top-1/2 left-7 h-5 w-5 -translate-y-1/2 text-stone-500"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search the menu"
+            aria-label="Search the menu"
+            className="min-h-12 w-full rounded-xl border border-stone-200 bg-stone-100 pr-3 pl-11 text-base placeholder:text-stone-500"
+          />
+        </div>
+        <nav
+          className="no-scrollbar relative flex gap-2 overflow-x-auto px-4 py-3"
+          aria-label="Categories"
+        >
+          {categories.map((category) => {
+            const active = category.id === (activeCategory || categories[0]?.id);
+            return (
+              <button
+                key={category.id}
+                id={`chip-${category.id}`}
+                type="button"
+                aria-current={active ? 'true' : undefined}
+                className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-medium transition ${
+                  active
+                    ? 'bg-brand-700 text-white'
+                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                }`}
+                onClick={() =>
+                  document
+                    .getElementById(`category-${category.id}`)
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }
+              >
+                {category.name}
+              </button>
+            );
+          })}
+        </nav>
       </header>
 
       {!data.ordering.open && (
@@ -130,23 +184,6 @@ export function CustomerMenuPage() {
           {data.ordering.message || 'Ordering is paused right now, please ask staff.'}
         </div>
       )}
-
-      <nav className="flex gap-2 overflow-x-auto px-4 py-2" aria-label="Categories">
-        {categories.map((category) => (
-          <button
-            key={category.id}
-            type="button"
-            className="shrink-0 rounded-full border border-slate-300 px-3 py-1 text-sm text-slate-700"
-            onClick={() =>
-              document
-                .getElementById(`category-${category.id}`)
-                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            }
-          >
-            {category.name}
-          </button>
-        ))}
-      </nav>
 
       <div className="px-4">
         {categories.length === 0 ? (
@@ -160,9 +197,9 @@ export function CustomerMenuPage() {
             <section
               key={category.id}
               id={`category-${category.id}`}
-              className="scroll-mt-36 pt-4"
+              className="scroll-mt-44 pt-6"
             >
-              <h2 className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+              <h2 className="text-xl font-bold tracking-tight text-stone-900">
                 {category.name}
               </h2>
               <ul>
@@ -171,32 +208,38 @@ export function CustomerMenuPage() {
                     <button
                       type="button"
                       onClick={() => setSheetItem(item)}
-                      className="flex w-full items-start justify-between gap-3 border-b border-slate-100 py-3 text-left"
+                      className="flex w-full items-center justify-between gap-4 border-b border-stone-100 py-4 text-left transition active:bg-brand-50"
                     >
                       <span className="min-w-0">
                         <span className="flex items-center gap-2">
-                          <span className="font-medium text-slate-900">{item.name}</span>
+                          <span
+                            className={`text-base font-semibold ${item.available ? 'text-stone-900' : 'text-stone-500'}`}
+                          >
+                            {item.name}
+                          </span>
                           {!item.available && (
-                            <span className="rounded bg-slate-200 px-2 py-0.5 text-xs text-slate-600">
+                            <span className="shrink-0 rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-stone-700">
                               Sold out
                             </span>
                           )}
                         </span>
                         {item.description && (
-                          <span className="mt-0.5 line-clamp-2 block text-sm text-slate-500">
+                          <span className="mt-0.5 line-clamp-2 block text-sm text-stone-600">
                             {item.description}
                           </span>
                         )}
-                        <span className="mt-1 block text-sm text-slate-700">
+                        <span className="mt-1 block text-sm font-medium text-stone-700 tabular-nums">
                           {priceLabel(item, data.currency)}
                         </span>
                       </span>
                       <span
                         aria-hidden
-                        className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg text-white"
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${
+                          item.available ? '' : 'opacity-30'
+                        }`}
                         style={{ backgroundColor: session.brand.primaryColor }}
                       >
-                        +
+                        <Icon name="plus" />
                       </span>
                     </button>
                   </li>

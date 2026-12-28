@@ -154,7 +154,7 @@ export function MenuPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold text-slate-900">Menu</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Menu</h1>
       </div>
 
       {mutationError && <Alert>{errorMessage(mutationError)}</Alert>}
@@ -170,15 +170,15 @@ export function MenuPage() {
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={() => dropOn(category.id)}
                 className={`flex items-center gap-2 rounded-md px-2 py-1 ${
-                  category.id === selectedId ? 'bg-slate-100' : ''
+                  category.id === selectedId ? 'bg-stone-100' : ''
                 }`}
               >
-                <span className="cursor-grab text-slate-400" aria-hidden>
+                <span className="cursor-grab text-stone-400" aria-hidden>
                   ⋮⋮
                 </span>
                 <button
                   type="button"
-                  className="flex-1 text-left text-sm text-slate-800"
+                  className="flex-1 text-left text-sm text-stone-800"
                   onClick={() => setSelected(category.id)}
                 >
                   {category.name}
@@ -194,7 +194,7 @@ export function MenuPage() {
           {categoryList.length === 0 && <EmptyState>No categories yet.</EmptyState>}
 
           <form
-            className="mt-4 space-y-2 border-t border-slate-200 pt-4"
+            className="mt-4 space-y-2 border-t border-stone-200 pt-4"
             onSubmit={(event) => {
               event.preventDefault();
               if (newCategory.name.trim()) createCategory.mutate();
@@ -249,11 +249,11 @@ export function MenuPage() {
               {visibleItems.map((item) => (
                 <li
                   key={item.id}
-                  className="flex flex-wrap items-center gap-3 rounded-md border border-slate-200 px-3 py-2"
+                  className="flex flex-wrap items-center gap-3 rounded-md border border-stone-200 px-3 py-2"
                 >
                   <Link
                     to={`/admin/menu/items/${item.id}`}
-                    className="flex-1 text-sm font-medium text-slate-900 hover:underline"
+                    className="flex-1 text-sm font-medium text-stone-900 hover:underline"
                   >
                     {item.name}
                   </Link>
@@ -268,7 +268,7 @@ export function MenuPage() {
                         <span key={size.id} className="flex items-center gap-1">
                           <input
                             aria-label={`Price for ${item.name} ${size.name}`}
-                            className="w-24 rounded-md border border-slate-300 px-2 py-1 text-sm"
+                            className="w-24 rounded-md border border-stone-300 px-2 py-1 text-sm"
                             inputMode="decimal"
                             value={priceEdit.value}
                             onChange={(event) =>
@@ -303,13 +303,13 @@ export function MenuPage() {
                               value: minorToRupees(size.priceMinor),
                             })
                           }
-                          className="rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-700 hover:bg-slate-100"
+                          className="rounded-full border border-stone-300 px-3 py-1 text-xs text-stone-700 hover:bg-stone-100"
                         >
                           {size.name} {formatMoney(size.priceMinor)}
                         </button>
                       ),
                     )}
-                    {!item.active && <span className="text-xs text-slate-500">Inactive</span>}
+                    {!item.active && <span className="text-xs text-stone-500">Inactive</span>}
                   </span>
                 </li>
               ))}
@@ -339,7 +339,7 @@ export function MenuPage() {
         }
       >
         {confirm && (
-          <p className="text-sm text-slate-700">
+          <p className="text-sm text-stone-700">
             {confirm.label}: {formatMoney(confirm.from)} → {formatMoney(confirm.to)}
           </p>
         )}
