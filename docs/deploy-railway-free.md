@@ -27,12 +27,15 @@ check `/healthz`, with these variables:
 NODE_ENV=production
 PORT=3000
 LOG_LEVEL=info
-TRUST_PROXY=1
+TRUST_PROXY=2
 PUBLIC_BASE_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
 DB_PASSWORD=<the Supabase database password>
 DATABASE_URL=postgresql://postgres.rstcrsrbcwpynrlsexmt:${{DB_PASSWORD}}@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres?uselibpqcompat=true&sslmode=require
 IP_HASH_SECRET=${{secret(48)}}
 ```
+
+Railway puts two proxies in front of the app, so `TRUST_PROXY` must be `2`. With `1`, visitors share
+Railway's addresses and so share the login limits.
 
 Use only letters and numbers in the database password. The connection is encrypted but does not verify
 Supabase's certificate, which is acceptable for test data only.
