@@ -424,6 +424,24 @@ describe('live updates (section 9)', () => {
     });
   });
 
+  it('tells the phone that ordered when its drink is being prepared and ready', async () => {
+    const shop = await createShop();
+    const cookie = await openPhone(shop);
+    const orderId = (await customerOrder(cookie, [line(shop.latte)])).body.data.id as string;
+    const accepted = await shop.tenant.agent
+      .post(`/api/s/orders/${orderId}/accept`)
+      .set(CSRF_HEADERS);
+    expect(accepted.status).toBe(200);
+
+    await withStreams(async (open) => {
+      const phone = await open('/api/c/events', cookie);
+      for (const status of ['preparing', 'ready']) {
+        await moveTicket(shop, orderId, 'bar', status);
+        await vi.waitFor(() => expect(phone.text()).toContain(`"status":"${status}"`));
+      }
+    });
+  });
+
   it('publishes menu.changed to staff and phones after menu and settings edits', async () => {
     const shop = await createShop();
     const edits: [string, object][] = [

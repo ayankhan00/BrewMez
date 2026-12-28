@@ -623,12 +623,15 @@ export async function setTicketStatus(
     return { ticket, completed };
   });
 
-  notifyBranch(branchId, 'ticket.updated', {
+  const update = {
     ticketId,
     orderId: moved.ticket.orderId,
     station: moved.ticket.station,
     status: input.to,
-  });
+  };
+  notifyBranch(branchId, 'ticket.updated', update);
+  // The phone that ordered shows Preparing and Ready from this event.
+  notifyDevice(moved.ticket.deviceSessionId, 'ticket.updated', update);
   if (moved.completed) {
     notifyOrder(branchId, moved.ticket.deviceSessionId, 'order.updated', moved.ticket.orderId, 'completed');
   }
