@@ -60,11 +60,11 @@ export function OptionGroupsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Option groups</h1>
+      <h1 className="page-title">Option groups</h1>
 
       <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
         <Section title="Groups">
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {groups.data.map((group) => (
               <li key={group.id}>
                 <button
@@ -75,7 +75,7 @@ export function OptionGroupsPage() {
                   }`}
                 >
                   {group.name}
-                  <span className={`ml-1 text-xs ${group.id === selected?.id ? 'text-stone-300' : 'text-stone-500'}`}>
+                  <span className={`ml-2 text-xs ${group.id === selected?.id ? 'text-stone-300' : 'text-stone-600'}`}>
                     {group.minSelect}–{group.maxSelect}
                   </span>
                 </button>
@@ -180,7 +180,7 @@ function GroupEditor({ group, usedBy }: { group: OptionGroup; usedBy: string[] }
       description="Deactivating an option hides it everywhere."
       actions={saved && !saveGroup.isPending ? <span className="text-xs text-green-700">Saved</span> : null}
     >
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-2 md:grid-cols-3">
         <Input
           label="Name"
           value={form.name}
@@ -204,13 +204,13 @@ function GroupEditor({ group, usedBy }: { group: OptionGroup; usedBy: string[] }
         />
       </div>
 
-      <p className="mt-3 text-xs text-stone-500">
+      <p className="mt-4 text-xs text-stone-600">
         Used by: {usedBy.length > 0 ? usedBy.join(', ') : 'no item yet'}
       </p>
 
-      {saveGroup.isError && <div className="mt-3"><Alert>{errorMessage(saveGroup.error)}</Alert></div>}
+      {saveGroup.isError && <div className="mt-4"><Alert>{errorMessage(saveGroup.error)}</Alert></div>}
 
-      <div className="mt-3 flex justify-end">
+      <div className="mt-4 flex justify-end">
         <Button
           disabled={saveGroup.isPending || Boolean(minMaxError) || !form.name.trim()}
           onClick={() => {
@@ -225,7 +225,7 @@ function GroupEditor({ group, usedBy }: { group: OptionGroup; usedBy: string[] }
       <h3 className="mt-6 text-sm font-semibold text-stone-900">Options</h3>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="text-xs tracking-wide text-stone-500 uppercase">
+          <thead className="text-xs tracking-wide text-stone-600 uppercase">
             <tr>
               <th className="pb-2">Name</th>
               <th className="pb-2">Extra (Rs.)</th>
@@ -298,7 +298,7 @@ function OptionRow({ option }: { option: MenuOption }) {
       <td className="py-2 pr-2">
         <input
           aria-label="Option name"
-          className="w-full rounded-md border border-stone-300 px-2 py-1 text-sm"
+          className="w-full rounded-md border border-stone-300 px-2 py-2 text-sm"
           value={form.name}
           onChange={(event) => setForm({ ...form, name: event.target.value })}
         />
@@ -307,7 +307,7 @@ function OptionRow({ option }: { option: MenuOption }) {
         <input
           aria-label="Extra price in rupees"
           inputMode="decimal"
-          className="w-24 rounded-md border border-stone-300 px-2 py-1 text-sm"
+          className="w-24 rounded-md border border-stone-300 px-2 py-2 text-sm"
           value={form.delta}
           onChange={(event) => setForm({ ...form, delta: event.target.value })}
         />
@@ -323,11 +323,11 @@ function OptionRow({ option }: { option: MenuOption }) {
         {saved && !save.isPending ? (
           <span className="mr-2 text-xs text-green-700">Saved</span>
         ) : (
-          <span className="mr-2 text-xs text-stone-500">{formatMoney(option.priceDeltaMinor)}</span>
+          <span className="mr-2 text-xs text-stone-600">{formatMoney(option.priceDeltaMinor)}</span>
         )}
         <Button
           variant="secondary"
-          className="px-2 py-1 text-xs"
+          className="px-2 py-2 text-xs"
           disabled={save.isPending || !form.name.trim() || extraToMinor(form.delta) === null}
           onClick={() => {
             setSaved(false);
@@ -337,9 +337,9 @@ function OptionRow({ option }: { option: MenuOption }) {
           Save
         </Button>
         {extraToMinor(form.delta) === null && (
-          <p className="mt-1 text-xs text-red-600">Enter a price</p>
+          <p className="mt-2 text-xs text-red-600">Enter a price</p>
         )}
-        {save.isError && <p className="mt-1 text-xs text-red-600">{errorMessage(save.error)}</p>}
+        {save.isError && <p className="mt-2 text-xs text-red-600">{errorMessage(save.error)}</p>}
       </td>
     </tr>
   );

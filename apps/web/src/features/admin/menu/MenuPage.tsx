@@ -154,14 +154,14 @@ export function MenuPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Menu</h1>
+        <h1 className="page-title">Menu</h1>
       </div>
 
       {mutationError && <Alert>{errorMessage(mutationError)}</Alert>}
 
       <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
         <Section title="Categories" description="Drag to reorder.">
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {categoryList.map((category) => (
               <li
                 key={category.id}
@@ -169,7 +169,7 @@ export function MenuPage() {
                 onDragStart={() => setDragId(category.id)}
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={() => dropOn(category.id)}
-                className={`flex items-center gap-2 rounded-md px-2 py-1 ${
+                className={`flex items-center gap-2 rounded-md px-2 py-2 ${
                   category.id === selectedId ? 'bg-stone-100' : ''
                 }`}
               >
@@ -249,7 +249,7 @@ export function MenuPage() {
               {visibleItems.map((item) => (
                 <li
                   key={item.id}
-                  className="flex flex-wrap items-center gap-3 rounded-md border border-stone-200 px-3 py-2"
+                  className="flex flex-wrap items-center gap-2 rounded-md border border-stone-200 px-4 py-2"
                 >
                   <Link
                     to={`/admin/menu/items/${item.id}`}
@@ -262,13 +262,13 @@ export function MenuPage() {
                     label="Active"
                     onChange={(active) => toggleItem.mutate({ id: item.id, active })}
                   />
-                  <span className="flex flex-wrap items-center gap-1">
+                  <span className="flex flex-wrap items-center gap-2">
                     {item.sizes.map((size) =>
                       priceEdit?.sizeId === size.id ? (
-                        <span key={size.id} className="flex items-center gap-1">
+                        <span key={size.id} className="flex items-center gap-2">
                           <input
                             aria-label={`Price for ${item.name} ${size.name}`}
-                            className="w-24 rounded-md border border-stone-300 px-2 py-1 text-sm"
+                            className="w-24 rounded-md border border-stone-300 px-2 py-2 text-sm"
                             inputMode="decimal"
                             value={priceEdit.value}
                             onChange={(event) =>
@@ -277,7 +277,7 @@ export function MenuPage() {
                           />
                           <Button
                             variant="secondary"
-                            className="px-2 py-1 text-xs"
+                            className="px-2 py-2 text-xs"
                             disabled={rupeesToMinor(priceEdit.value) === null}
                             onClick={() => startConfirm(priceEdit)}
                           >
@@ -285,7 +285,7 @@ export function MenuPage() {
                           </Button>
                           <Button
                             variant="ghost"
-                            className="px-2 py-1 text-xs"
+                            className="px-2 py-2 text-xs"
                             onClick={() => setPriceEdit(null)}
                           >
                             Cancel
@@ -303,13 +303,13 @@ export function MenuPage() {
                               value: minorToRupees(size.priceMinor),
                             })
                           }
-                          className="rounded-full border border-stone-300 px-3 py-1 text-xs text-stone-700 hover:bg-stone-100"
+                          className="rounded-full border border-stone-300 px-4 py-2 text-xs text-stone-700 hover:bg-stone-100"
                         >
                           {size.name} {formatMoney(size.priceMinor)}
                         </button>
                       ),
                     )}
-                    {!item.active && <span className="text-xs text-stone-500">Inactive</span>}
+                    {!item.active && <span className="text-xs text-stone-600">Inactive</span>}
                   </span>
                 </li>
               ))}
@@ -368,7 +368,7 @@ export function MenuPage() {
           </>
         }
       >
-        <div className="space-y-3">
+        <div className="space-y-4">
           <Input
             label="Name"
             value={newItem.name}

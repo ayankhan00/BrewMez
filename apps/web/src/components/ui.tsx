@@ -8,7 +8,7 @@ import type {
 import { useEffect, useId, useRef } from 'react';
 
 const BUTTON_VARIANTS = {
-  primary: 'bg-brand-700 text-white hover:bg-brand-800',
+  primary: 'shadow-sm bg-brand-700 text-white hover:bg-brand-800',
   secondary: 'border border-stone-300 bg-white text-stone-800 hover:bg-stone-100',
   success: 'bg-green-700 text-white hover:bg-green-800',
   danger: 'bg-red-700 text-white hover:bg-red-800',
@@ -25,13 +25,13 @@ export function Button({
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${BUTTON_VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${BUTTON_VARIANTS[variant]} ${className}`}
     />
   );
 }
 
 const CONTROL =
-  'w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-base outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-200 sm:text-sm disabled:bg-stone-100 disabled:text-stone-500';
+  'min-h-12 w-full rounded-xl border border-stone-300 bg-stone-50 focus:bg-white px-4 py-2 text-base outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-200 sm:text-sm disabled:bg-stone-100 disabled:text-stone-600';
 
 interface FieldProps {
   label?: string;
@@ -49,15 +49,15 @@ export function Input({
   return (
     <div className="text-sm">
       {label && (
-        <label htmlFor={id} className="mb-1 block font-medium text-stone-700">
+        <label htmlFor={id} className="mb-2 block font-semibold text-stone-700">
           {label}
         </label>
       )}
       <input id={id} {...props} className={`${CONTROL} ${error ? 'border-red-400' : ''}`} />
       {error ? (
-        <p className="mt-1 text-xs text-red-700">{error}</p>
+        <p className="mt-2 text-xs text-red-700">{error}</p>
       ) : hint ? (
-        <p className="mt-1 text-xs text-stone-500">{hint}</p>
+        <p className="mt-2 text-xs text-stone-600">{hint}</p>
       ) : null}
     </div>
   );
@@ -73,14 +73,14 @@ export function Select({
   return (
     <div className="text-sm">
       {label && (
-        <label htmlFor={id} className="mb-1 block font-medium text-stone-700">
+        <label htmlFor={id} className="mb-2 block font-semibold text-stone-700">
           {label}
         </label>
       )}
       <select id={id} {...props} className={`${CONTROL} ${error ? 'border-red-400' : ''}`}>
         {children}
       </select>
-      {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
+      {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
     </div>
   );
 }
@@ -94,12 +94,12 @@ export function Textarea({
   return (
     <div className="text-sm">
       {label && (
-        <label htmlFor={id} className="mb-1 block font-medium text-stone-700">
+        <label htmlFor={id} className="mb-2 block font-semibold text-stone-700">
           {label}
         </label>
       )}
       <textarea id={id} {...props} className={`${CONTROL} ${error ? 'border-red-400' : ''}`} />
-      {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
+      {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
     </div>
   );
 }
@@ -173,12 +173,12 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="max-h-[92dvh] w-full max-w-lg animate-sheet overflow-y-auto rounded-2xl bg-white p-5 text-left shadow-xl outline-none"
+        className="max-h-[92dvh] w-full max-w-lg animate-sheet overflow-y-auto rounded-2xl bg-white p-6 text-left shadow-xl outline-none"
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 className="text-lg font-semibold text-stone-900">{title}</h2>
-        <div className="mt-3">{children}</div>
-        {footer && <div className="mt-5 flex flex-wrap justify-end gap-2">{footer}</div>}
+        <h2 className="section-title">{title}</h2>
+        <div className="mt-4">{children}</div>
+        {footer && <div className="mt-6 flex flex-wrap justify-end gap-2">{footer}</div>}
       </div>
     </div>
   );
@@ -196,26 +196,28 @@ export function Alert({
     warning: 'border-amber-200 bg-amber-50 text-amber-900',
     info: 'border-stone-200 bg-stone-100 text-stone-700',
   } as const;
-  return <div className={`rounded-lg border px-3 py-2.5 text-sm ${tones[tone]}`}>{children}</div>;
+  return <div className={`rounded-lg border px-4 py-2 text-sm ${tones[tone]}`}>{children}</div>;
 }
 
 export function Section({
+  pageHeading = false,
   title,
   description,
   actions,
   children,
 }: {
   title: string;
+  pageHeading?: boolean;
   description?: string;
   actions?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-stone-200 bg-white p-4 shadow-card sm:p-5">
-      <header className="flex flex-wrap items-start justify-between gap-2">
+    <section className="rounded-2xl border border-stone-200 bg-white p-4 shadow-card sm:p-6">
+      <header className="flex flex-wrap items-start justify-between gap-2 border-b border-stone-100 pb-4">
         <div>
-          <h2 className="text-base font-semibold text-stone-900">{title}</h2>
-          {description && <p className="mt-1 text-xs text-stone-500">{description}</p>}
+          {pageHeading ? <h1 className="page-title">{title}</h1> : <h2 className="section-title">{title}</h2>}
+          {description && <p className="mt-2 text-sm text-stone-600">{description}</p>}
         </div>
         {actions}
       </header>
@@ -237,9 +239,9 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   return (
     <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
       <p className="font-medium">Could not load this screen.</p>
-      <p className="mt-1">{error instanceof Error ? error.message : 'Unknown error'}</p>
+      <p className="mt-2">{error instanceof Error ? error.message : 'Unknown error'}</p>
       {onRetry && (
-        <Button variant="secondary" className="mt-3" onClick={onRetry}>
+        <Button variant="secondary" className="mt-4" onClick={onRetry}>
           Retry
         </Button>
       )}
@@ -253,7 +255,7 @@ export function UnstableBanner({ label = 'Connection unstable, checking updates 
 
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-stone-300 px-4 py-8 text-center text-sm text-stone-500">
+    <div className="rounded-xl border border-dashed border-stone-300 px-4 py-8 text-center text-sm text-stone-600">
       {children}
     </div>
   );

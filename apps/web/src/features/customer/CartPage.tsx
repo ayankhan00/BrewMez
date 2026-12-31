@@ -146,18 +146,18 @@ export function CartPage() {
   }
 
   return (
-    <main className="mx-auto min-h-full w-full max-w-2xl bg-white pb-8">
+    <main className="receipt mx-auto min-h-full w-full max-w-2xl bg-white shadow-card pb-8">
       {!online && <OfflineBanner />}
 
-      <header className="border-b border-stone-200 px-4 py-3">
+      <header className="border-b border-stone-200 px-4 py-2">
         <div className="flex items-center justify-between gap-2">
-          <Link to="/menu" className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
+          <Link to="/menu" className="-ml-2 inline-flex min-h-12 items-center gap-2 rounded-lg px-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
             <Icon name="back" />
             Back to menu
           </Link>
-          <p className="rounded-full bg-stone-100 px-3 py-1 text-sm font-medium text-stone-700">Table {session.tableLabel}</p>
+          <p className="rounded-full bg-stone-100 px-4 py-2 text-sm font-medium text-stone-700">Table {session.tableLabel}</p>
         </div>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900">Your cart</h1>
+        <h1 className="mt-2 page-title">Your cart</h1>
       </header>
 
       {!data.ordering.open && (
@@ -171,7 +171,7 @@ export function CartPage() {
           <EmptyState>Your cart is empty.</EmptyState>
           <Link
             to="/menu"
-            className="mt-4 inline-flex min-h-12 items-center rounded-lg bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800"
+            className="mt-4 inline-flex min-h-12 items-center rounded-lg bg-brand-700 px-6 text-sm font-semibold text-white transition hover:bg-brand-800"
           >
             Browse the menu
           </Link>
@@ -179,7 +179,7 @@ export function CartPage() {
       ) : (
         <>
           {Boolean(error) && (
-            <div className="px-4 pt-3">
+            <div className="px-4 pt-4">
               <Alert tone="error">
                 {error instanceof ApiError && error.code === 'order_cap_exceeded'
                   ? 'Orders this large need staff, please ask at the counter.'
@@ -214,26 +214,26 @@ export function CartPage() {
                   key={line.key}
                   className={`py-4 ${soldOut ? 'rounded-md bg-red-50 px-2' : ''}`}
                 >
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-base font-semibold text-stone-900">{line.itemName}</p>
                       <p className="text-sm text-stone-600">
                         {line.sizeName}
                         {line.optionNames.length > 0 && ` · ${line.optionNames.join(', ')}`}
                       </p>
-                      {line.note && <p className="mt-1 text-xs text-stone-500">{line.note}</p>}
-                      {soldOut && <p className="mt-1 text-xs text-red-700">Sold out</p>}
+                      {line.note && <p className="mt-2 text-xs text-stone-600">{line.note}</p>}
+                      {soldOut && <p className="mt-2 text-xs text-red-700">Sold out</p>}
                     </div>
                     <p className="shrink-0 text-base font-semibold text-stone-900 tabular-nums">
                       {formatMoney(line.unitPriceMinor * line.quantity, data.currency)}
                     </p>
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         aria-label={`Fewer ${line.itemName}`}
-                        className="flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
+                        className="flex h-12 w-12 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
                         disabled={line.quantity <= 1}
                         onClick={() => setQuantity(line.key, Math.max(1, line.quantity - 1))}
                       >
@@ -243,7 +243,7 @@ export function CartPage() {
                       <button
                         type="button"
                         aria-label={`More ${line.itemName}`}
-                        className="flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
+                        className="flex h-12 w-12 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
                         disabled={line.quantity >= 20}
                         onClick={() => setQuantity(line.key, Math.min(20, line.quantity + 1))}
                       >
@@ -252,7 +252,7 @@ export function CartPage() {
                     </div>
                     <button
                       type="button"
-                      className="ml-auto min-h-11 rounded-lg px-3 text-sm font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-40"
+                      className="ml-auto min-h-12 rounded-lg px-2 text-sm font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-40"
                       disabled={!item}
                       onClick={() => item && setEditLine(line)}
                     >
@@ -260,7 +260,7 @@ export function CartPage() {
                     </button>
                     <button
                       type="button"
-                      className="min-h-11 rounded-lg px-3 text-sm font-medium text-red-700 hover:bg-red-50"
+                      className="min-h-12 rounded-lg px-2 text-sm font-medium text-red-700 hover:bg-red-50"
                       onClick={() => removeLine(line.key)}
                     >
                       Remove
@@ -277,7 +277,7 @@ export function CartPage() {
             </label>
             <textarea
               id="order-note"
-              className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 text-base"
+              className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-2 text-base"
               maxLength={300}
               rows={2}
               placeholder="Anything the staff should know?"
@@ -294,7 +294,7 @@ export function CartPage() {
                 ].map((choice) => (
                   <label
                     key={choice.value}
-                    className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-stone-200 px-4 text-base font-medium transition has-checked:border-brand-600 has-checked:bg-brand-50"
+                    className="flex min-h-14 cursor-pointer items-center gap-2 rounded-xl border border-stone-200 px-4 text-base font-medium transition has-checked:border-brand-600 has-checked:bg-brand-50"
                   >
                     <input
                       className="h-5 w-5 shrink-0"
@@ -311,17 +311,17 @@ export function CartPage() {
             </fieldset>
 
             {priceChanged && (
-              <p role="status" className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              <p role="status" className="mt-4 rounded-md bg-amber-50 px-4 py-2 text-sm text-amber-800">
                 Some prices changed. Please check the new total.
               </p>
             )}
-            <div className="mt-5 flex items-center justify-between border-t border-stone-200 pt-4">
+            <div className="mt-6 flex items-center justify-between border-t border-stone-200 pt-4">
               <span className="text-base text-stone-600">Total</span>
               <span className="text-2xl font-bold text-stone-900 tabular-nums">
                 {formatMoney(totalMinor, data.currency)}
               </span>
             </div>
-            <p className="mt-2 text-xs text-stone-500">{taxNote(session.taxRules)}</p>
+            <p className="mt-2 text-xs text-stone-600">{taxNote(session.taxRules)}</p>
 
             <Button
               className="mt-4 min-h-14 w-full rounded-xl text-base!"

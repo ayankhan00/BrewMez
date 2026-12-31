@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { BrandMark } from '../../components/icons';
 import { Dialog } from '../../components/ui';
 
 /** C7 scan-again / small system screens. */
@@ -14,10 +13,10 @@ export function ScanScreen({
   children?: ReactNode;
 }) {
   return (
-    <main className="flex min-h-full items-center justify-center p-6">
-      <div className="max-w-sm text-center">
-        <BrandMark className="mx-auto h-20 w-20" />
-        <h1 className="mt-4 text-2xl font-semibold tracking-tight text-stone-900">{title}</h1>
+    <main className="welcome flex min-h-full items-center justify-center p-6">
+      <div className="w-full max-w-md rounded-3xl bg-canvas p-6 text-center shadow-xl sm:p-8">
+        <img src="/cafe.svg" alt="" className="mx-auto w-64" />
+        <h1 className="mt-4 page-title">{title}</h1>
         <p className="mt-2 text-base text-stone-600">{message}</p>
         {children && <div className="mt-4 flex justify-center gap-2">{children}</div>}
         <PrivacyFooter />
@@ -30,11 +29,11 @@ export function ScanScreen({
 export function PrivacyFooter({ showPoweredBy = false }: { showPoweredBy?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
-    <footer className="mt-8 text-center text-xs text-stone-500">
-      <button type="button" className="min-h-11 px-3 underline" onClick={() => setOpen(true)}>
+    <footer className="mt-8 text-center text-xs text-stone-600">
+      <button type="button" className="min-h-12 px-4 underline" onClick={() => setOpen(true)}>
         Privacy
       </button>
-      {showPoweredBy && <p className="mt-1">Powered by BrewMez</p>}
+      {showPoweredBy && <p className="mt-2">Powered by BrewMez</p>}
       <Dialog open={open} title="Privacy" onClose={() => setOpen(false)} footer={null}>
         <p className="text-sm text-stone-700">
           One cookie keeps your table session, and no personal data is stored.

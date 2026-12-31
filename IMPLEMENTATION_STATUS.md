@@ -4,6 +4,32 @@ Last updated: 2026-12-24 · Current chunk: 11 repo work complete, deploy and dry
 
 ## Done
 
+### 2026-12-31 · Modern café redesign
+
+Introduced a forest and cream palette, locally bundled Fraunces and DM Sans, illustrated
+menu fallbacks, a two-column menu on wider screens, compact staff controls, station colors
+and a high-contrast admin sidebar. Reviewed 30 screens and states at 320, 360, 768 and
+1440px in Edge with pilot data. No document overflow in 120 viewport captures. Typecheck,
+web build, OpenAPI, 199 tests and three pilot browser flows passed. Physical dry run pending.
+
+### 2026-12-31 · Seeded responsive review
+
+Reviewed 26 route screens and five additional states in Edge at 320, 360, 768 and 1440px
+using 76 seeded items and three test orders. Fixed narrow table cards, staff directory actions,
+size fields, active navigation visibility, cart spacing and order history headings. Added staff
+menu search and quick access to order review. No document overflow in the final 124 captures.
+Typecheck, production build, OpenAPI check and test suite passed. Physical devices, alternate
+permissions and the full pilot dry run remain outside this browser review.
+
+### 2026-12-31 · Pre-pilot UI refinement
+
+Applied an 8px spacing grid to customer, staff and admin layouts. Shared heading styles,
+stronger supporting text contrast and 48px minimum shared controls retain the espresso palette.
+Installed pixel-perfect-design in .agents/skills and archived the supplied copy in skill/.
+Typecheck, production web build, OpenAPI check and 199 tests passed using isolated PostgreSQL.
+Checked both sign-in pages and the scan prompt at 320, 768 and 1440px. Authenticated flows
+still need visual verification during the dry run. Deployment and pilot status unchanged.
+
 ### Chunk 1 — scaffold and database
 
 - npm workspaces monorepo at the repo root (`D:\Work\BrewMez`): `apps/api`, `packages/shared`,

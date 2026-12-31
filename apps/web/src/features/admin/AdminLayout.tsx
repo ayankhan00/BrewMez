@@ -1,3 +1,4 @@
+import { ScreenNav } from '../../components/ScreenNav';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ChangePasswordScreen } from '../../components/ChangePasswordScreen';
@@ -48,32 +49,32 @@ export function AdminLayout() {
 
   return (
     <div className="flex min-h-full flex-col lg:flex-row">
-      <aside className="border-b border-stone-200 bg-white p-4 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0">
-        <div className="mb-4 lg:mb-6">
-          <p className="mb-2 flex items-center gap-2 text-lg font-bold tracking-tight text-stone-900">
-            <Icon name="cup" className="h-6 w-6 text-brand-700" />
-            {me.data.brand.name}</p>
-          <p className="text-sm font-medium text-stone-900">{me.data.user.name}</p>
-          <p className="text-xs text-stone-500 capitalize">{me.data.user.role}</p>
+      <aside className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-brand-900 bg-brand-900 p-4 lg:items-stretch lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0">
+        <div className="min-w-0 lg:mb-4 lg:border-b lg:border-white/15 lg:pb-6">
+          <p className="flex items-center gap-2 font-display text-xl font-semibold tracking-tight text-white">
+            <Icon name="cup" className="h-6 w-6 text-apricot" />
+            <span className="truncate">{me.data.brand.name}</span></p>
+          <p className="mt-2 truncate text-sm font-medium text-brand-100">{me.data.user.name}</p>
+          <p className="hidden text-xs text-brand-200 capitalize lg:block">{me.data.user.role}</p>
         </div>
-        <nav
+        <ScreenNav
           aria-label="Admin screens"
-          className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:px-0"
+          className="no-scrollbar col-span-2 row-start-2 -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:mb-4 lg:flex-col lg:px-0"
         >
           {NAV.map((entry) => (
             <NavLink
               key={entry.to}
               to={entry.to}
               className={({ isActive }) =>
-                `flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm font-medium transition ${isActive ? 'bg-brand-700 text-white' : 'text-stone-700 hover:bg-stone-100'}`
+                `flex min-h-12 shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-medium transition ${isActive ? 'bg-apricot text-brand-900' : 'text-brand-50 hover:bg-brand-800'}`
               }
             >
               <Icon name={entry.icon} />
               {entry.label}
             </NavLink>
           ))}
-        </nav>
-        <div className="mt-4 lg:mt-auto">
+        </ScreenNav>
+        <div className="lg:mt-auto">
           <Button
             variant="secondary"
             className="w-full"

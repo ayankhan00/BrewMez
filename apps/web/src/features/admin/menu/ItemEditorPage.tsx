@@ -46,7 +46,7 @@ export function ItemEditorPage() {
         <Link to="/admin/menu" className="text-sm text-stone-600 hover:underline">
           ← Menu
         </Link>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-stone-900">{item.data.name}</h1>
+        <h1 className="mt-2 page-title">{item.data.name}</h1>
       </div>
 
       <DetailsSection item={item.data} categories={categories.data} />
@@ -90,7 +90,7 @@ function DetailsSection({ item, categories }: { item: MenuItem; categories: Cate
       title="Details"
       actions={saved && !save.isPending ? <span className="text-xs text-green-700">Saved</span> : null}
     >
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-2 md:grid-cols-2">
         <Input
           label="Name"
           value={form.name}
@@ -128,7 +128,7 @@ function DetailsSection({ item, categories }: { item: MenuItem; categories: Cate
         </div>
       </div>
 
-      {save.isError && <div className="mt-3"><Alert>{errorMessage(save.error)}</Alert></div>}
+      {save.isError && <div className="mt-4"><Alert>{errorMessage(save.error)}</Alert></div>}
 
       <div className="mt-4 flex items-center justify-between">
         <Toggle
@@ -265,7 +265,7 @@ function SizesSection({ item }: { item: MenuItem }) {
     <Section title="Sizes" description="Exactly one default size, at least one active.">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="text-xs tracking-wide text-stone-500 uppercase">
+          <thead className="max-sm:sr-only text-xs tracking-wide text-stone-600 uppercase">
             <tr>
               <th className="pb-2">Name</th>
               <th className="pb-2">Price (Rs.)</th>
@@ -275,11 +275,12 @@ function SizesSection({ item }: { item: MenuItem }) {
           </thead>
           <tbody>
             {rows.map((row, index) => (
-              <tr key={row.key} className="border-t border-stone-100">
+              <tr key={row.key} className="max-sm:grid max-sm:grid-cols-2 max-sm:gap-2 border-t border-stone-100">
                 <td className="py-2 pr-2">
+                  <span className="mb-2 block text-sm font-medium sm:hidden">Name</span>
                   <input
                     aria-label="Size name"
-                    className="w-full rounded-md border border-stone-300 px-2 py-1 text-sm"
+                    className="min-h-12 w-full rounded-md border border-stone-300 px-2 py-2 text-sm"
                     value={row.name}
                     onChange={(event) =>
                       setRows(
@@ -291,10 +292,11 @@ function SizesSection({ item }: { item: MenuItem }) {
                   />
                 </td>
                 <td className="py-2 pr-2">
+                  <span className="mb-2 block text-sm font-medium sm:hidden">Price (Rs.)</span>
                   <input
                     aria-label="Price in rupees"
                     inputMode="decimal"
-                    className="w-24 rounded-md border border-stone-300 px-2 py-1 text-sm"
+                    className="min-h-12 w-full sm:w-24 rounded-md border border-stone-300 px-2 py-2 text-sm"
                     value={row.price}
                     onChange={(event) =>
                       setRows(
@@ -306,6 +308,7 @@ function SizesSection({ item }: { item: MenuItem }) {
                   />
                 </td>
                 <td className="py-2 pr-2">
+                  <span className="mb-2 block text-sm font-medium sm:hidden">Default</span>
                   <input
                     type="radio"
                     name="default-size"
@@ -323,6 +326,7 @@ function SizesSection({ item }: { item: MenuItem }) {
                   />
                 </td>
                 <td className="py-2">
+                  <span className="mb-2 block text-sm font-medium sm:hidden">Active</span>
                   <input
                     type="checkbox"
                     aria-label={`${row.name} active`}
@@ -343,7 +347,7 @@ function SizesSection({ item }: { item: MenuItem }) {
       </div>
 
       {(error ?? (save.isError ? errorMessage(save.error) : null)) && (
-        <div className="mt-3">
+        <div className="mt-4">
           <Alert>{error ?? (save.isError ? errorMessage(save.error) : '')}</Alert>
         </div>
       )}
@@ -387,7 +391,7 @@ function SizesSection({ item }: { item: MenuItem }) {
           </>
         }
       >
-        <ul className="space-y-1 text-sm text-stone-700">
+        <ul className="space-y-2 text-sm text-stone-700">
           {(confirm ?? []).map((change) => (
             <li key={change.label}>
               {change.label}: {formatMoney(change.from)} → {formatMoney(change.to)}
@@ -441,7 +445,7 @@ function GroupsSection({ item, groups }: { item: MenuItem; groups: OptionGroup[]
       {attached.length === 0 ? (
         <EmptyState>No groups attached.</EmptyState>
       ) : (
-        <ul className="space-y-1">
+        <ul className="space-y-2">
           {attached.map((group) => (
             <li
               key={group.id}
@@ -449,20 +453,20 @@ function GroupsSection({ item, groups }: { item: MenuItem; groups: OptionGroup[]
               onDragStart={() => setDragId(group.id)}
               onDragOver={(event) => event.preventDefault()}
               onDrop={() => dropOn(group.id)}
-              className="flex items-center gap-2 rounded-md border border-stone-200 px-3 py-2 text-sm"
+              className="flex items-center gap-2 rounded-md border border-stone-200 px-4 py-2 text-sm"
             >
               <span className="cursor-grab text-stone-400" aria-hidden>
                 ⋮⋮
               </span>
               <span className="flex-1">
                 {group.name}{' '}
-                <span className="text-xs text-stone-500">
+                <span className="text-xs text-stone-600">
                   ({group.minSelect}–{group.maxSelect})
                 </span>
               </span>
               <Button
                 variant="ghost"
-                className="px-2 py-1 text-xs"
+                className="px-2 py-2 text-xs"
                 onClick={() => setIds(ids.filter((id) => id !== group.id))}
               >
                 Remove
@@ -473,12 +477,12 @@ function GroupsSection({ item, groups }: { item: MenuItem; groups: OptionGroup[]
       )}
 
       {available.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {available.map((group) => (
             <Button
               key={group.id}
               variant="secondary"
-              className="px-2 py-1 text-xs"
+              className="px-2 py-2 text-xs"
               onClick={() => setIds([...ids, group.id])}
             >
               + {group.name}
@@ -487,7 +491,7 @@ function GroupsSection({ item, groups }: { item: MenuItem; groups: OptionGroup[]
         </div>
       )}
 
-      {save.isError && <div className="mt-3"><Alert>{errorMessage(save.error)}</Alert></div>}
+      {save.isError && <div className="mt-4"><Alert>{errorMessage(save.error)}</Alert></div>}
 
       <div className="mt-4 flex justify-end">
         <Button

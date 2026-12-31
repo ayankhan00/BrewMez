@@ -18,16 +18,16 @@ export function ChangePasswordScreen() {
   });
 
   return (
-    <main className="flex min-h-full items-center justify-center p-4">
+    <main className="welcome flex min-h-full items-center justify-center p-4">
       <form
-        className="w-full max-w-sm space-y-4 rounded-2xl border border-stone-200 bg-white p-6 shadow-card sm:p-8"
+        className="w-full max-w-md space-y-4 rounded-3xl border border-stone-200 bg-white p-6 shadow-card sm:p-8"
         onSubmit={(event) => {
           event.preventDefault();
           change.mutate();
         }}
       >
-        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Change your password</h1>
-        <p className="text-sm text-stone-500">
+        <h1 className="page-title">Change your password</h1>
+        <p className="text-sm text-stone-600">
           Your password was set by the owner. Choose your own before continuing.
         </p>
         <Input

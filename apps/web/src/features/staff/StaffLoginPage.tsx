@@ -2,7 +2,6 @@ import type { AuthSession } from '@brewmez/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { BrandMark } from '../../components/icons';
 import { Alert, Button, Input } from '../../components/ui';
 import { api, ApiError, errorMessage } from '../../lib/api';
 import { useMe } from '../../lib/session';
@@ -46,18 +45,18 @@ export function StaffLoginPage() {
           : '';
 
   return (
-    <main className="flex min-h-full items-center justify-center p-4">
+    <main className="welcome flex min-h-full items-center justify-center p-4">
       <form
-        className="w-full max-w-sm space-y-4 rounded-2xl border border-stone-200 bg-white p-6 shadow-card sm:p-8"
+        className="w-full max-w-md space-y-6 rounded-3xl border border-stone-200 bg-white p-6 shadow-card sm:p-8"
         onSubmit={(event) => {
           event.preventDefault();
           login.mutate();
         }}
       >
         <div>
-          <BrandMark className="mb-5" />
-          <h1 className="text-2xl font-semibold tracking-tight text-stone-900">BrewMez staff</h1>
-          <p className="mt-1 text-sm text-stone-500">Sign in to take orders.</p>
+          <img src="/cafe.svg" alt="" className="mx-auto mb-4 h-32 sm:h-40" />
+          <h1 className="page-title">BrewMez staff</h1>
+          <p className="mt-2 text-sm text-stone-600">Sign in to take orders.</p>
         </div>
 
         <Input

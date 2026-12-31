@@ -113,17 +113,17 @@ export function OrdersPage() {
   }
 
   return (
-    <main className="mx-auto min-h-full w-full max-w-2xl bg-white pb-8">
+    <main className="receipt mx-auto min-h-full w-full max-w-2xl bg-white shadow-card pb-8">
       {!online && <OfflineBanner />}
       {unstable && <UnstableBanner />}
-      <header className="flex items-center justify-between gap-2 border-b border-stone-200 px-4 py-3">
+      <header className="flex items-center justify-between gap-2 border-b border-stone-200 px-4 py-2">
         <div>
-          <Link to="/menu" className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
+          <Link to="/menu" className="-ml-2 inline-flex min-h-12 items-center gap-2 rounded-lg px-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
             <Icon name="back" />
             Back to menu
           </Link>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-stone-900">Your orders</h1>
-          <p className="text-xs text-stone-500">Table {session.tableLabel}</p>
+          <h1 className="mt-2 page-title">Your orders</h1>
+          <p className="text-xs text-stone-600">Table {session.tableLabel}</p>
         </div>
         <Button variant="secondary" onClick={() => void orders.refetch()}>
           Refresh
@@ -131,7 +131,7 @@ export function OrdersPage() {
       </header>
 
       {canSeeBill && (
-        <div className="px-4 pt-3">
+        <div className="px-4 pt-4">
           <Link
             to="/bill"
             className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 transition hover:bg-stone-100"
@@ -147,25 +147,25 @@ export function OrdersPage() {
           <EmptyState>No orders yet.</EmptyState>
           <Link
             to="/menu"
-            className="mt-4 inline-flex min-h-12 items-center rounded-lg bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800"
+            className="mt-4 inline-flex min-h-12 items-center rounded-lg bg-brand-700 px-6 text-sm font-semibold text-white transition hover:bg-brand-800"
           >
             Browse the menu
           </Link>
         </div>
       ) : (
-        <ul className="space-y-3 p-4">
+        <ul className="space-y-4 p-4">
           {orders.data.map((order) => (
             <li key={order.id}>
               <Link to={`/orders/${order.id}`} className="block rounded-xl border border-stone-200 p-4 shadow-card transition hover:border-brand-300">
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-lg font-bold text-stone-900">{order.shortCode}</p>
                     <p className="text-sm text-stone-600">{summary(order)}</p>
-                    <p className="mt-1 text-xs text-stone-500">{when(order.createdAt)}</p>
+                    <p className="mt-2 text-xs text-stone-600">{when(order.createdAt)}</p>
                   </div>
                   <div className="text-right">
                     <span
-                      className={`inline-flex rounded-full px-3 py-1 text-sm font-medium ${STATUS_TONE[order.status]}`}
+                      className={`inline-flex rounded-full px-4 py-2 text-sm font-medium ${STATUS_TONE[order.status]}`}
                     >
                       {STATUS_LABEL[order.status]}
                     </span>
@@ -188,16 +188,16 @@ export function OrdersPage() {
 function ProgressStrip({ ticket }: { ticket: OrderTicket }) {
   const current = PROGRESS.findIndex((step) => step.status === ticket.status);
   return (
-    <div className="mt-3 rounded-xl border border-stone-200 p-4 shadow-card">
+    <div className="mt-4 rounded-xl border border-stone-200 p-4 shadow-card">
       <p className="text-base font-semibold text-stone-900">{STATION_LABEL[ticket.station]}</p>
-      <ol className="mt-3 grid grid-cols-4 text-center text-xs">
+      <ol className="mt-4 grid grid-cols-4 text-center text-xs">
         {PROGRESS.map((step, index) => {
           const done = current >= index;
           return (
             <li
               key={step.status}
               aria-current={current === index ? 'step' : undefined}
-              className={`relative ${done ? 'font-semibold text-stone-900' : 'text-stone-500'}`}
+              className={`relative ${done ? 'font-semibold text-stone-900' : 'text-stone-600'}`}
             >
               {index > 0 && (
                 <span
@@ -207,7 +207,7 @@ function ProgressStrip({ ticket }: { ticket: OrderTicket }) {
               )}
               <span
                 aria-hidden
-                className={`relative z-10 mx-auto mb-1.5 flex h-7 w-7 items-center justify-center rounded-full ${
+                className={`relative z-10 mx-auto mb-2 flex h-7 w-7 items-center justify-center rounded-full ${
                   done ? 'bg-brand-700 text-white' : 'border-2 border-stone-200 bg-white'
                 }`}
               >
@@ -219,7 +219,7 @@ function ProgressStrip({ ticket }: { ticket: OrderTicket }) {
         })}
       </ol>
       {ticket.status === 'cancelled' && (
-        <p className="mt-1 text-xs text-stone-500">This station was cancelled.</p>
+        <p className="mt-2 text-xs text-stone-600">This station was cancelled.</p>
       )}
     </div>
   );
@@ -377,21 +377,21 @@ export function OrderDetailPage() {
   }
 
   return (
-    <main className="mx-auto min-h-full w-full max-w-2xl bg-white pb-8">
+    <main className="receipt mx-auto min-h-full w-full max-w-2xl bg-white shadow-card pb-8">
       {!online && <OfflineBanner />}
       {unstable && <UnstableBanner />}
-      <header className="flex items-start justify-between gap-2 border-b border-stone-200 px-4 py-3">
+      <header className="flex items-start justify-between gap-2 border-b border-stone-200 px-4 py-2">
         <div>
-          <Link to="/orders" className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
+          <Link to="/orders" className="-ml-2 inline-flex min-h-12 items-center gap-2 rounded-lg px-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
             <Icon name="back" />
             Back to orders
           </Link>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-stone-900">{data.shortCode}</h1>
-          <p className="text-xs text-stone-500">{when(data.createdAt)}</p>
+          <h1 className="mt-2 page-title">{data.shortCode}</h1>
+          <p className="text-xs text-stone-600">{when(data.createdAt)}</p>
         </div>
         <div className="flex flex-col items-end gap-2">
           <span
-            className={`inline-flex rounded-full px-3 py-1 text-sm font-medium ${STATUS_TONE[data.status]}`}
+            className={`inline-flex rounded-full px-4 py-2 text-sm font-medium ${STATUS_TONE[data.status]}`}
           >
             {STATUS_LABEL[data.status]}
           </span>
@@ -402,12 +402,12 @@ export function OrderDetailPage() {
       </header>
 
       {Boolean(actionError) && (
-        <div className="px-4 pt-3">
+        <div className="px-4 pt-4">
           <Alert tone="error">{errorMessage(actionError)}</Alert>
         </div>
       )}
       {reorderNotice && (
-        <div className="px-4 pt-3">
+        <div className="px-4 pt-4">
           <Alert tone={reordered ? 'info' : 'warning'}>{reorderNotice}</Alert>
           {reordered && (
             <Link to="/cart" className="mt-2 inline-block text-sm text-stone-700 underline">
@@ -418,7 +418,7 @@ export function OrderDetailPage() {
       )}
 
       {data.status === 'pending' && !pendingExpired && (
-        <div className="px-4 pt-3">
+        <div className="px-4 pt-4">
           <Alert tone="info">
             Waiting for staff to confirm. Expires in {countdown(data.expiresAt, now)}.
           </Alert>
@@ -434,7 +434,7 @@ export function OrderDetailPage() {
       )}
 
       {(pendingExpired || data.status === 'expired') && (
-        <div className="px-4 pt-3">
+        <div className="px-4 pt-4">
           <Alert tone="warning">
             This order was not confirmed, please try again or ask staff.
           </Alert>
@@ -445,7 +445,7 @@ export function OrderDetailPage() {
       )}
 
       {data.status === 'rejected' && (
-        <div className="px-4 pt-3">
+        <div className="px-4 pt-4">
           <Alert tone="error">
             This order was rejected{rejectReason ? `: ${rejectReason}` : '.'}
           </Alert>
@@ -456,7 +456,7 @@ export function OrderDetailPage() {
       )}
 
       {data.status === 'cancelled' && (
-        <div className="px-4 pt-3">
+        <div className="px-4 pt-4">
           <Alert tone="info">This order was cancelled.</Alert>
           <Button className="mt-2" disabled={reordering} onClick={() => void reorder()}>
             {reordering ? 'Adding to cart…' : 'Reorder'}
@@ -465,7 +465,7 @@ export function OrderDetailPage() {
       )}
 
       {data.status === 'completed' && (
-        <div className="px-4 pt-3">
+        <div className="px-4 pt-4">
           <Alert tone="info">
             Served. Total {formatMoney(data.totalMinor, session.currency)}.
           </Alert>
@@ -481,21 +481,21 @@ export function OrderDetailPage() {
       )}
 
       <section className="mt-4 px-4">
-        <h2 className="text-xl font-bold tracking-tight text-stone-900">Order</h2>
+        <h2 className="section-title">Order</h2>
         <ul className="mt-2 divide-y divide-stone-100">
           {data.items.map((line) => (
-            <li key={line.id} className="py-3">
-              <div className="flex items-start justify-between gap-3">
+            <li key={line.id} className="py-2">
+              <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className={`font-medium ${line.voided ? 'text-stone-400 line-through' : 'text-stone-900'}`}>
                     {line.quantity}× {line.itemName}
                   </p>
-                  <p className="text-sm text-stone-500">
+                  <p className="text-sm text-stone-600">
                     {line.sizeName}
                     {line.options.length > 0 &&
                       ` · ${line.options.map((option) => option.name).join(', ')}`}
                   </p>
-                  {line.note && <p className="mt-1 text-xs text-stone-500">{line.note}</p>}
+                  {line.note && <p className="mt-2 text-xs text-stone-600">{line.note}</p>}
                 </div>
                 <p className="shrink-0 text-sm font-medium text-stone-900">
                   {formatMoney(line.lineTotalMinor, session.currency)}
@@ -505,7 +505,7 @@ export function OrderDetailPage() {
           ))}
         </ul>
         {data.note && <p className="mt-2 text-sm text-stone-600">Note: {data.note}</p>}
-        <div className="mt-3 flex items-center justify-between border-t border-stone-200 pt-3">
+        <div className="mt-4 flex items-center justify-between border-t border-stone-200 pt-4">
           <span className="text-sm text-stone-600">
             {data.paymentPref === 'table' ? 'Pay at table' : 'Pay at counter'}
           </span>

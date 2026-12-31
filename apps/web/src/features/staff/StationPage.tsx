@@ -106,24 +106,24 @@ export function StationPage() {
       {Boolean(actionError) && <Alert tone="error">{errorMessage(actionError)}</Alert>}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">{STATION_LABEL[station]} station</h1>
+        <h1 className="page-title">{STATION_LABEL[station]} station</h1>
         <Button variant="secondary" className="min-h-14" onClick={() => setSoldOutOpen(true)}>
           Sold out
         </Button>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="station-lanes grid gap-4 lg:grid-cols-3">
         {COLUMNS.map((column) => {
           const columnTickets = list.filter((ticket) => ticket.status === column.status);
           return (
-            <section key={column.status} className="rounded-2xl bg-stone-200/50 p-3">
-              <h2 className="px-1 pb-3 text-lg font-bold text-stone-900">
+            <section key={column.status} className="rounded-2xl p-4">
+              <h2 className="px-2 pb-4 section-title">
                 {column.title} ({columnTickets.length})
               </h2>
               {columnTickets.length === 0 ? (
                 <EmptyState>Nothing here.</EmptyState>
               ) : (
-                <ul className="space-y-3">
+                <ul className="space-y-4">
                   {columnTickets.map((ticket) => {
                     const minutes = ageMinutes(ticket.createdAt, now);
                     return (
@@ -133,7 +133,7 @@ export function StationPage() {
                             Table {ticket.tableLabel} · {ticket.shortCode}
                           </p>
                           <span
-                            className={`shrink-0 rounded-full px-2.5 py-1 text-sm font-semibold tabular-nums ${
+                            className={`shrink-0 rounded-full px-2 py-2 text-sm font-semibold tabular-nums ${
                               minutes >= 10
                                 ? 'bg-red-700 text-white'
                                 : minutes >= 5
@@ -144,7 +144,7 @@ export function StationPage() {
                             {minutes} min
                           </span>
                         </div>
-                        <ul className="mt-3 space-y-2 text-base text-stone-800">
+                        <ul className="mt-4 space-y-2 text-base text-stone-800">
                           {ticket.items.map((line) => (
                             <li key={line.id}>
                               <span className="font-semibold">
@@ -158,7 +158,7 @@ export function StationPage() {
                                 </span>
                               )}
                               {line.note && (
-                                <span className="mt-1 block rounded-lg bg-amber-100 px-2 py-1 text-sm font-semibold text-amber-950">
+                                <span className="mt-2 block rounded-lg bg-amber-100 px-2 py-2 text-sm font-semibold text-amber-950">
                                   {line.note}
                                 </span>
                               )}
@@ -167,7 +167,7 @@ export function StationPage() {
                         </ul>
                         {canMove && column.status === 'new' && (
                           <Button
-                            className="mt-3 min-h-14 w-full text-base!"
+                            className="mt-4 min-h-14 w-full text-base!"
                             disabled={!online || move.isPending}
                             onClick={() => move.mutate({ id: ticket.id, to: 'preparing' })}
                           >
@@ -176,7 +176,7 @@ export function StationPage() {
                         )}
                         {canMove && column.status === 'preparing' && (
                           <Button
-                            variant="success" className="mt-3 min-h-14 w-full"
+                            variant="success" className="mt-4 min-h-14 w-full"
                             disabled={!online || move.isPending}
                             onClick={() => move.mutate({ id: ticket.id, to: 'ready' })}
                           >

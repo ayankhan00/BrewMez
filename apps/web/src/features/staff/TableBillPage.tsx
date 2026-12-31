@@ -105,8 +105,8 @@ export function TableBillPage() {
           <Link to="/staff/floor" className="text-sm text-stone-600 underline">
             Back to floor
           </Link>
-          <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Table {data.tableLabel}</h1>
-          <p className="text-xs text-stone-500">Open since {when(data.openedAt)}</p>
+          <h1 className="page-title">Table {data.tableLabel}</h1>
+          <p className="text-xs text-stone-600">Open since {when(data.openedAt)}</p>
         </div>
         <Button variant="secondary" className="min-h-14" onClick={() => void bill.refetch()}>
           Refresh
@@ -129,17 +129,17 @@ export function TableBillPage() {
         ) : (
           <ul className="space-y-4">
             {data.orders.map((order) => (
-              <li key={order.id} className="rounded-md border border-stone-200 p-3">
+              <li key={order.id} className="rounded-md border border-stone-200 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-medium text-stone-900">
                     {order.shortCode} · {order.deviceLabel}
                   </span>
-                  <span className="text-xs text-stone-500">{when(order.createdAt)}</span>
+                  <span className="text-xs text-stone-600">{when(order.createdAt)}</span>
                 </div>
                 <p className="sr-only">{lines(order)}</p>
                 <ul className="mt-2 divide-y divide-stone-100">
                   {order.items.map((line) => (
-                    <li key={line.id} className="flex items-start justify-between gap-3 py-2">
+                    <li key={line.id} className="flex items-start justify-between gap-2 py-2">
                       <div className="min-w-0">
                         <p
                           className={
@@ -150,14 +150,14 @@ export function TableBillPage() {
                         >
                           {line.quantity}× {line.itemName}
                         </p>
-                        <p className="text-xs text-stone-500">
+                        <p className="text-xs text-stone-600">
                           {line.sizeName}
                           {line.options.length > 0 &&
                             ` · ${line.options.map((entry) => entry.name).join(', ')}`}
                         </p>
-                        {line.note && <p className="text-xs text-stone-500">{line.note}</p>}
+                        {line.note && <p className="text-xs text-stone-600">{line.note}</p>}
                       </div>
-                      <div className="flex shrink-0 items-center gap-3">
+                      <div className="flex shrink-0 items-center gap-2">
                         <span className="text-sm text-stone-900">
                           {formatMoney(line.lineTotalMinor, data.currency)}
                         </span>
@@ -183,7 +183,7 @@ export function TableBillPage() {
           </ul>
         )}
 
-        <dl className="mt-4 space-y-1 border-t border-stone-200 pt-3 text-sm">
+        <dl className="mt-4 space-y-2 border-t border-stone-200 pt-4 text-sm">
           <div className="flex justify-between">
             <dt className="text-stone-600">Subtotal</dt>
             <dd className="font-medium text-stone-900">
@@ -203,7 +203,7 @@ export function TableBillPage() {
             </dd>
           </div>
         </dl>
-        <p className="mt-2 text-xs text-stone-500">{taxNote(data.taxRules)}</p>
+        <p className="mt-2 text-xs text-stone-600">{taxNote(data.taxRules)}</p>
       </Section>
 
       {data.payments.length > 0 && (
@@ -241,7 +241,7 @@ export function TableBillPage() {
         <p className="text-sm text-stone-600">
           Method, amount and the optional till receipt number. The total includes tax by method.
         </p>
-        <ul className="mt-3 space-y-1 text-sm text-stone-700">
+        <ul className="mt-4 space-y-2 text-sm text-stone-700">
           {data.payOptions.map((entry) => (
             <li key={entry.method} className="flex justify-between">
               <span>{METHOD_LABEL[entry.method]}</span>
@@ -254,7 +254,7 @@ export function TableBillPage() {
         </ul>
         <Button
           variant="secondary"
-          className="mt-3 min-h-14"
+          className="mt-4 min-h-14"
           disabled={!canClose}
           onClick={() => {
             setActionError(null);
@@ -263,7 +263,7 @@ export function TableBillPage() {
         >
           Close without payment
         </Button>
-        <p className="mt-3 text-xs text-stone-500">{NOT_A_TAX_INVOICE}</p>
+        <p className="mt-4 text-xs text-stone-600">{NOT_A_TAX_INVOICE}</p>
       </Section>
 
       <Dialog
@@ -320,7 +320,7 @@ export function TableBillPage() {
           </>
         }
       >
-        <div className="space-y-3">
+        <div className="space-y-4">
           <Select
             label="Method"
             value={method}
@@ -337,15 +337,15 @@ export function TableBillPage() {
             {formatMoney(option?.taxMinor ?? 0, data.currency)})
           </p>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-stone-700">Till receipt number</span>
+            <span className="mb-2 block font-medium text-stone-700">Till receipt number</span>
             <input
-              className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
+              className="w-full rounded-md border border-stone-300 px-4 py-2 text-sm"
               value={receiptRef}
               maxLength={40}
               onChange={(event) => setReceiptRef(event.target.value)}
             />
           </label>
-          <p className="text-xs text-stone-500">{NOT_A_TAX_INVOICE}</p>
+          <p className="text-xs text-stone-600">{NOT_A_TAX_INVOICE}</p>
         </div>
       </Dialog>
 
@@ -368,7 +368,7 @@ export function TableBillPage() {
           </>
         }
       >
-        <div className="space-y-3">
+        <div className="space-y-4">
           <Select
             label="Reason"
             value={reason}

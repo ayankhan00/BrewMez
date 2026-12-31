@@ -157,7 +157,7 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Settings</h1>
+      <h1 className="page-title">Settings</h1>
 
       {save.isError && <Alert>{errorMessage(save.error)}</Alert>}
       {!isOwner && (
@@ -167,7 +167,7 @@ export function SettingsPage() {
       )}
 
       <Section title="Branch" description="The name customers see, and the timezone for opening hours and reports.">
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-2 md:grid-cols-2">
           <Input
             label="Branch name"
             value={form.branchName}
@@ -201,7 +201,7 @@ export function SettingsPage() {
       </Section>
 
       <Section title="Brand">
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-2 md:grid-cols-3">
           <Input
             label="Colour"
             value={form.primaryColor}
@@ -244,7 +244,7 @@ export function SettingsPage() {
       </Section>
 
       <Section title="Ordering and tables">
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-2 md:grid-cols-3">
           <Input
             label="Pending order lifetime (minutes)"
             type="number"
@@ -351,9 +351,9 @@ export function SettingsPage() {
           checked={form.enforceHours}
           onChange={(value) => set('enforceHours', value)}
         />
-        <div className="mt-3 space-y-2">
+        <div className="mt-4 space-y-2">
           {DAYS.map(([day, label]) => (
-            <div key={day} className="flex flex-wrap items-center gap-3 text-sm">
+            <div key={day} className="flex flex-wrap items-center gap-2 text-sm">
               <span className="w-24 text-stone-700">{label}</span>
               <Toggle
                 label="Closed"
@@ -369,7 +369,7 @@ export function SettingsPage() {
               <input
                 type="time"
                 aria-label={`${label} opens`}
-                className="rounded-md border border-stone-300 px-2 py-1 text-sm disabled:bg-stone-100"
+                className="rounded-md border border-stone-300 px-2 py-2 text-sm disabled:bg-stone-100"
                 value={form.hours[day].open}
                 disabled={!form.enforceHours || form.hours[day].closed}
                 onChange={(event) =>
@@ -379,11 +379,11 @@ export function SettingsPage() {
                   })
                 }
               />
-              <span className="text-stone-500">to</span>
+              <span className="text-stone-600">to</span>
               <input
                 type="time"
                 aria-label={`${label} closes`}
-                className="rounded-md border border-stone-300 px-2 py-1 text-sm disabled:bg-stone-100"
+                className="rounded-md border border-stone-300 px-2 py-2 text-sm disabled:bg-stone-100"
                 value={form.hours[day].close}
                 disabled={!form.enforceHours || form.hours[day].closed}
                 onChange={(event) =>
@@ -408,7 +408,7 @@ export function SettingsPage() {
       </Section>
 
       <Section title="Tax by payment method (owner only)" description="Rates applied when the table is paid.">
-        <div className="grid gap-3 md:grid-cols-4">
+        <div className="grid gap-2 md:grid-cols-4">
           {PAYMENT_METHODS.map((method) => (
             <Input
               key={method}
