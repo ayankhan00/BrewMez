@@ -1,0 +1,5 @@
+# These run or are parsed on Linux, or are compared byte for byte, so never check them out as CRLF.
+*.sh text eol=lf
+Dockerfile text eol=lf
+deploy/** text eol=lf
+packages/shared/openapi/openapi.json text eol=lf

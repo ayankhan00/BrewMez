@@ -65,11 +65,12 @@ app.use('/api/a', adminStaffRouter);
 app.use('/api/a', adminSettingsRouter);
 app.use('/api/a', adminReportsRouter);
 app.use('/api/s', authenticate);
+// Every staff role listens for events, so this sits before the routers that guard all of /api/s.
+app.use('/api/s', staffEventsRouter);
 app.use('/api/s', availabilityRouter);
 app.use('/api/s', ticketsRouter);
 app.use('/api/s', staffOrdersRouter);
 app.use('/api/s', staffDevicesRouter);
-app.use('/api/s', staffEventsRouter);
 
 // One container serves the built web app (12.2). Without a build (dev, tests) the API 404s as before.
 // WEB_DIST is resolved from the repo root so the value works from any cwd (npm run -w changes it).

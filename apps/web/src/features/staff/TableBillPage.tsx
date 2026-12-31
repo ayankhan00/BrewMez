@@ -102,11 +102,11 @@ export function TableBillPage() {
     <div className="space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <Link to="/staff/floor" className="text-sm text-slate-600 underline">
+          <Link to="/staff/floor" className="text-sm text-stone-600 underline">
             Back to floor
           </Link>
-          <h1 className="text-lg font-semibold text-slate-900">Table {data.tableLabel}</h1>
-          <p className="text-xs text-slate-500">Open since {when(data.openedAt)}</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Table {data.tableLabel}</h1>
+          <p className="text-xs text-stone-500">Open since {when(data.openedAt)}</p>
         </div>
         <Button variant="secondary" className="min-h-14" onClick={() => void bill.refetch()}>
           Refresh
@@ -129,36 +129,36 @@ export function TableBillPage() {
         ) : (
           <ul className="space-y-4">
             {data.orders.map((order) => (
-              <li key={order.id} className="rounded-md border border-slate-200 p-3">
+              <li key={order.id} className="rounded-md border border-stone-200 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-slate-900">
+                  <span className="text-sm font-medium text-stone-900">
                     {order.shortCode} · {order.deviceLabel}
                   </span>
-                  <span className="text-xs text-slate-500">{when(order.createdAt)}</span>
+                  <span className="text-xs text-stone-500">{when(order.createdAt)}</span>
                 </div>
                 <p className="sr-only">{lines(order)}</p>
-                <ul className="mt-2 divide-y divide-slate-100">
+                <ul className="mt-2 divide-y divide-stone-100">
                   {order.items.map((line) => (
                     <li key={line.id} className="flex items-start justify-between gap-3 py-2">
                       <div className="min-w-0">
                         <p
                           className={
                             line.voided
-                              ? 'text-sm text-slate-400 line-through'
-                              : 'text-sm font-medium text-slate-900'
+                              ? 'text-sm text-stone-400 line-through'
+                              : 'text-sm font-medium text-stone-900'
                           }
                         >
                           {line.quantity}× {line.itemName}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-stone-500">
                           {line.sizeName}
                           {line.options.length > 0 &&
                             ` · ${line.options.map((entry) => entry.name).join(', ')}`}
                         </p>
-                        {line.note && <p className="text-xs text-slate-500">{line.note}</p>}
+                        {line.note && <p className="text-xs text-stone-500">{line.note}</p>}
                       </div>
                       <div className="flex shrink-0 items-center gap-3">
-                        <span className="text-sm text-slate-900">
+                        <span className="text-sm text-stone-900">
                           {formatMoney(line.lineTotalMinor, data.currency)}
                         </span>
                         {!line.voided && (
@@ -183,36 +183,36 @@ export function TableBillPage() {
           </ul>
         )}
 
-        <dl className="mt-4 space-y-1 border-t border-slate-200 pt-3 text-sm">
+        <dl className="mt-4 space-y-1 border-t border-stone-200 pt-3 text-sm">
           <div className="flex justify-between">
-            <dt className="text-slate-600">Subtotal</dt>
-            <dd className="font-medium text-slate-900">
+            <dt className="text-stone-600">Subtotal</dt>
+            <dd className="font-medium text-stone-900">
               {formatMoney(data.subtotalMinor, data.currency)}
             </dd>
           </div>
           {paidSubtotal > 0 && (
             <div className="flex justify-between">
-              <dt className="text-slate-600">Already paid</dt>
+              <dt className="text-stone-600">Already paid</dt>
               <dd>{formatMoney(paidSubtotal, data.currency)}</dd>
             </div>
           )}
           <div className="flex justify-between text-base">
-            <dt className="font-medium text-slate-700">Remaining</dt>
-            <dd className="font-semibold text-slate-900">
+            <dt className="font-medium text-stone-700">Remaining</dt>
+            <dd className="font-semibold text-stone-900">
               {formatMoney(data.remainingSubtotalMinor, data.currency)}
             </dd>
           </div>
         </dl>
-        <p className="mt-2 text-xs text-slate-500">{taxNote(data.taxRules)}</p>
+        <p className="mt-2 text-xs text-stone-500">{taxNote(data.taxRules)}</p>
       </Section>
 
       {data.payments.length > 0 && (
         <Section title="Payments">
-          <ul className="divide-y divide-slate-100 text-sm">
+          <ul className="divide-y divide-stone-100 text-sm">
             {data.payments.map((payment, index) => (
               <li key={`${payment.createdAt}-${index}`} className="flex justify-between py-2">
-                <span className="capitalize text-slate-700">{METHOD_LABEL[payment.method]}</span>
-                <span className="text-slate-900">
+                <span className="capitalize text-stone-700">{METHOD_LABEL[payment.method]}</span>
+                <span className="text-stone-900">
                   {formatMoney(payment.subtotalMinor, data.currency)} +{' '}
                   {formatMoney(payment.taxMinor, data.currency)} tax ={' '}
                   {formatMoney(payment.amountMinor, data.currency)}
@@ -238,10 +238,10 @@ export function TableBillPage() {
           </Button>
         }
       >
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-stone-600">
           Method, amount and the optional till receipt number. The total includes tax by method.
         </p>
-        <ul className="mt-3 space-y-1 text-sm text-slate-700">
+        <ul className="mt-3 space-y-1 text-sm text-stone-700">
           {data.payOptions.map((entry) => (
             <li key={entry.method} className="flex justify-between">
               <span>{METHOD_LABEL[entry.method]}</span>
@@ -263,7 +263,7 @@ export function TableBillPage() {
         >
           Close without payment
         </Button>
-        <p className="mt-3 text-xs text-slate-500">{NOT_A_TAX_INVOICE}</p>
+        <p className="mt-3 text-xs text-stone-500">{NOT_A_TAX_INVOICE}</p>
       </Section>
 
       <Dialog
@@ -332,20 +332,20 @@ export function TableBillPage() {
               </option>
             ))}
           </Select>
-          <p className="text-sm text-slate-700">
+          <p className="text-sm text-stone-700">
             Amount {formatMoney(option?.totalMinor ?? 0, data.currency)} (tax{' '}
             {formatMoney(option?.taxMinor ?? 0, data.currency)})
           </p>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-slate-700">Till receipt number</span>
+            <span className="mb-1 block font-medium text-stone-700">Till receipt number</span>
             <input
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
               value={receiptRef}
               maxLength={40}
               onChange={(event) => setReceiptRef(event.target.value)}
             />
           </label>
-          <p className="text-xs text-slate-500">{NOT_A_TAX_INVOICE}</p>
+          <p className="text-xs text-stone-500">{NOT_A_TAX_INVOICE}</p>
         </div>
       </Dialog>
 

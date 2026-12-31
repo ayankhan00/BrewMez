@@ -83,7 +83,7 @@ export function StaffPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold text-slate-900">Staff</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Staff</h1>
         <Button onClick={() => setAddOpen(true)}>Add staff</Button>
       </div>
 
@@ -97,9 +97,9 @@ export function StaffPage() {
       {users.data.length === 0 ? (
         <EmptyState>No staff accounts yet.</EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
+            <thead className="bg-stone-50 text-xs tracking-wide text-stone-500 uppercase">
               <tr>
                 <th className="px-3 py-2">Name</th>
                 <th className="px-3 py-2">Email</th>
@@ -115,18 +115,18 @@ export function StaffPage() {
                 const locked = !isOwner && privileged;
                 const self = me.data?.user.id === user.id;
                 return (
-                  <tr key={user.id} className="border-t border-slate-100">
-                    <td className="px-3 py-2 font-medium text-slate-900">
+                  <tr key={user.id} className="border-t border-stone-100">
+                    <td className="px-3 py-2 font-medium text-stone-900">
                       {user.name}
                       {user.mustChangePassword && (
                         <span className="ml-2 text-xs text-amber-700">must change password</span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-slate-600">{user.email}</td>
+                    <td className="px-3 py-2 text-stone-600">{user.email}</td>
                     <td className="px-3 py-2">
                       <select
                         aria-label={`Role for ${user.name}`}
-                        className="rounded-md border border-slate-300 px-2 py-1 text-sm disabled:bg-slate-100"
+                        className="rounded-md border border-stone-300 px-2 py-1 text-sm disabled:bg-stone-100"
                         value={user.role}
                         disabled={locked || self || updateStaff.isPending}
                         onChange={(event) =>
@@ -152,7 +152,7 @@ export function StaffPage() {
                         }
                       />
                     </td>
-                    <td className="px-3 py-2 text-slate-600">
+                    <td className="px-3 py-2 text-stone-600">
                       {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : 'Never'}
                     </td>
                     <td className="px-3 py-2">
@@ -226,7 +226,7 @@ export function StaffPage() {
               </option>
             ))}
           </Select>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-stone-500">
             The temporary password appears once after saving. Share it with them privately.
           </p>
         </div>
@@ -250,7 +250,7 @@ export function StaffPage() {
           </>
         }
       >
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-stone-700">
           {resetTarget?.name} will be signed out everywhere and must set a new password after signing
           in with the temporary one.
         </p>
@@ -274,11 +274,11 @@ export function StaffPage() {
           </>
         }
       >
-        <div className="space-y-2 text-sm text-slate-700">
+        <div className="space-y-2 text-sm text-stone-700">
           <p>
             Password for <strong>{passwordInfo?.name}</strong>. It is shown only once.
           </p>
-          <code className="block rounded-md bg-slate-100 px-3 py-2 font-mono text-base break-all">
+          <code className="block rounded-md bg-stone-100 px-3 py-2 font-mono text-base break-all">
             {passwordInfo?.password}
           </code>
         </div>

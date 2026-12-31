@@ -142,7 +142,7 @@ export function OrderHistoryPage({ mode }: { mode: 'staff' | 'admin' }) {
         <EmptyState>No orders match this filter.</EmptyState>
       ) : (
         <Section title={`${history.data.orders.length} orders`}>
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-stone-100">
             {history.data.orders.map((order) => (
               <li key={order.id}>
                 <Link
@@ -150,19 +150,19 @@ export function OrderHistoryPage({ mode }: { mode: 'staff' | 'admin' }) {
                   className="flex flex-wrap items-center justify-between gap-2 py-3"
                 >
                   <div>
-                    <p className="text-sm font-medium text-slate-900">
+                    <p className="text-sm font-medium text-stone-900">
                       {order.shortCode} · Table {order.tableLabel} · {order.deviceLabel}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-stone-500">
                       {when(order.createdAt)}
                       {order.acceptedByName ? ` · ${order.acceptedByName}` : ''}
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-700">
+                    <span className="rounded-full bg-stone-100 px-2 py-1 text-xs text-stone-700">
                       {STATUS_LABEL[order.status]}
                     </span>
-                    <p className="mt-1 text-sm font-medium text-slate-900">
+                    <p className="mt-1 text-sm font-medium text-stone-900">
                       {formatMoney(order.totalMinor)}
                     </p>
                   </div>
@@ -205,11 +205,11 @@ export function OrderDetailPage({ backTo }: { backTo: string }) {
   return (
     <div className="space-y-4">
       <header>
-        <Link to={backTo} className="text-sm text-slate-600 underline">
+        <Link to={backTo} className="text-sm text-stone-600 underline">
           Back to orders
         </Link>
-        <h1 className="text-lg font-semibold text-slate-900">{data.shortCode}</h1>
-        <p className="text-xs text-slate-500">
+        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">{data.shortCode}</h1>
+        <p className="text-xs text-stone-500">
           Table {data.tableLabel} · {data.deviceLabel} · {when(data.createdAt)}
         </p>
       </header>
@@ -217,48 +217,48 @@ export function OrderDetailPage({ backTo }: { backTo: string }) {
       <Section title="Status">
         <dl className="grid gap-2 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-slate-500">Order</dt>
-            <dd className="font-medium text-slate-900">{STATUS_LABEL[data.status]}</dd>
+            <dt className="text-stone-500">Order</dt>
+            <dd className="font-medium text-stone-900">{STATUS_LABEL[data.status]}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Accepted by</dt>
-            <dd className="text-slate-900">{data.acceptedByName ?? '—'}</dd>
+            <dt className="text-stone-500">Accepted by</dt>
+            <dd className="text-stone-900">{data.acceptedByName ?? '—'}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Rejected by</dt>
-            <dd className="text-slate-900">{data.rejectedByName ?? '—'}</dd>
+            <dt className="text-stone-500">Rejected by</dt>
+            <dd className="text-stone-900">{data.rejectedByName ?? '—'}</dd>
           </div>
         </dl>
       </Section>
 
       <Section title="Lines">
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-stone-100">
           {data.items.map((line) => (
             <li key={line.id} className="flex items-start justify-between gap-3 py-2">
               <div>
                 <p
                   className={
                     line.voided
-                      ? 'text-sm text-slate-400 line-through'
-                      : 'text-sm font-medium text-slate-900'
+                      ? 'text-sm text-stone-400 line-through'
+                      : 'text-sm font-medium text-stone-900'
                   }
                 >
                   {line.quantity}× {line.itemName}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-stone-500">
                   {line.sizeName}
                   {line.options.length > 0 &&
                     ` · ${line.options.map((entry) => entry.name).join(', ')}`}
                 </p>
-                {line.note && <p className="text-xs text-slate-500">{line.note}</p>}
+                {line.note && <p className="text-xs text-stone-500">{line.note}</p>}
               </div>
-              <span className="text-sm text-slate-900">
+              <span className="text-sm text-stone-900">
                 {formatMoney(line.lineTotalMinor)}
               </span>
             </li>
           ))}
         </ul>
-        <p className="mt-3 flex justify-between border-t border-slate-200 pt-3 text-sm font-semibold">
+        <p className="mt-3 flex justify-between border-t border-stone-200 pt-3 text-sm font-semibold">
           <span>Total</span>
           <span>{formatMoney(data.totalMinor)}</span>
         </p>
@@ -268,7 +268,7 @@ export function OrderDetailPage({ backTo }: { backTo: string }) {
         {data.payments.length === 0 ? (
           <EmptyState>No payments recorded.</EmptyState>
         ) : (
-          <ul className="divide-y divide-slate-100 text-sm">
+          <ul className="divide-y divide-stone-100 text-sm">
             {data.payments.map((payment, index) => (
               <li key={`${payment.createdAt}-${index}`} className="flex justify-between py-2">
                 <span>{METHOD_LABEL[payment.method]}</span>

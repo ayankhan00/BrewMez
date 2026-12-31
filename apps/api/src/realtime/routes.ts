@@ -11,7 +11,10 @@ staffEventsRouter.get('/events', rejectPasswordChangePending, (req, res, next) =
   try {
     if (!req.staff) throw new ApiError('unauthorized', 'Sign in required');
     const branchId = currentBranchId(req);
-    subscribe(res, branchChannel(branchId));
+    subscribe(res, branchChannel(branchId), {
+      userId: req.staff.userId,
+      sessionId: req.staff.sessionId,
+    });
   } catch (error) {
     next(error);
   }

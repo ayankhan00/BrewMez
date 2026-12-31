@@ -5,6 +5,8 @@ import { writeAudit } from '../../audit.js';
 import { config } from '../../config.js';
 import { withTransaction } from '../../db/tx.js';
 import { ApiError } from '../../middleware/error.js';
+import { notifyBranch, notifyDevice } from '../../realtime/notify.js';
+import { byLabel } from '../../sort.js';
 import * as repository from './repository.js';
 import type { TableRow } from './repository.js';
 
@@ -24,7 +26,7 @@ function labelInUse(): ApiError {
 }
 
 export async function listTables(brandId: string, branchId: string): Promise<AdminTable[]> {
-  return (await repository.listTables(brandId, branchId)).map(toTable);
+  return (await repository.listTables(brandId, branchId)).sort(byLabel).map(toTable);
 }
 
 export async function createTable(input: {
@@ -35,7 +37,7 @@ export async function createTable(input: {
 }): Promise<AdminTable> {
   if (await repository.labelTaken(input.brandId, input.branchId, input.label)) throw labelInUse();
 
-  return withTransaction(async (client) => {
+  const table = await withTransaction(async (client) => {
     const row = await repository.insertTable(client, {
       brandId: input.brandId,
       branchId: input.branchId,
@@ -54,6 +56,8 @@ export async function createTable(input: {
     });
     return toTable(row);
   });
+  notifyBranch(input.branchId, 'table.updated', { tableId: table.id });
+  return table;
 }
 
 export async function updateTable(input: {
@@ -77,9 +81,14 @@ export async function updateTable(input: {
     label: input.label ?? current.label,
     active: input.active ?? current.active,
   };
-  await withTransaction((client) =>
-    repository.saveTable(client, input.brandId, input.branchId, next),
-  );
+  await withTransaction(async (client) => {
+    if (current.active && !next.active && (await repository.tableInUse(client, input.id))) {
+      const message = `Close ${current.label} and clear its waiting orders before deactivating it`;
+      throw new ApiError('validation_failed', message, { active: [message] });
+    }
+    await repository.saveTable(client, input.brandId, input.branchId, next);
+  });
+  notifyBranch(input.branchId, 'table.updated', { tableId: input.id });
   return { ...toTable(current), ...next };
 }
 
@@ -93,9 +102,9 @@ export async function rotateQr(input: {
   if (!current) throw new ApiError('not_found', 'Table not found');
 
   const qrToken = newQrToken();
-  await withTransaction(async (client) => {
+  const revoked = await withTransaction(async (client) => {
     await repository.setQrToken(client, input.brandId, input.branchId, input.id, qrToken);
-    await repository.revokeTableDevices(client, input.id);
+    const deviceSessionIds = await repository.revokeTableDevices(client, input.id);
     await writeAudit(client, {
       brandId: input.brandId,
       branchId: input.branchId,
@@ -105,7 +114,11 @@ export async function rotateQr(input: {
       entityType: 'dining_table',
       entityId: input.id,
     });
+    return deviceSessionIds;
   });
+  for (const deviceSessionId of revoked) {
+    notifyDevice(deviceSessionId, 'session.revoked', { reason: 'qr_rotated' });
+  }
   return toTable({ ...current, qrToken });
 }
 

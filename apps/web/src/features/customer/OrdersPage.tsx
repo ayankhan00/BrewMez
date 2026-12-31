@@ -3,7 +3,16 @@ import { formatMoney, REJECT_REASONS } from '@brewmez/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Alert, Button, EmptyState, ErrorState, Loading, UnstableBanner } from '../../components/ui';
+import { Icon } from '../../components/icons';
+import {
+  Alert,
+  Button,
+  EmptyState,
+  ErrorState,
+  Loading,
+  OfflineBanner,
+  UnstableBanner,
+} from '../../components/ui';
 import { api, ApiError, errorMessage } from '../../lib/api';
 import { fetchMenu } from '../../lib/customer-api';
 import { useCustomerEvents } from '../../lib/events';
@@ -25,8 +34,8 @@ const STATUS_TONE: Record<Order['status'], string> = {
   pending: 'bg-amber-100 text-amber-800',
   accepted: 'bg-blue-100 text-blue-800',
   rejected: 'bg-red-100 text-red-800',
-  cancelled: 'bg-slate-200 text-slate-700',
-  expired: 'bg-slate-200 text-slate-700',
+  cancelled: 'bg-stone-200 text-stone-700',
+  expired: 'bg-stone-200 text-stone-700',
   completed: 'bg-green-100 text-green-800',
 };
 
@@ -105,19 +114,16 @@ export function OrdersPage() {
 
   return (
     <main className="mx-auto min-h-full w-full max-w-2xl bg-white pb-8">
-      {!online && (
-        <div className="bg-slate-900 px-4 py-2 text-center text-sm text-white">
-          You are offline. Some things may not update.
-        </div>
-      )}
+      {!online && <OfflineBanner />}
       {unstable && <UnstableBanner />}
-      <header className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
+      <header className="flex items-center justify-between gap-2 border-b border-stone-200 px-4 py-3">
         <div>
-          <Link to="/menu" className="text-sm text-slate-600 underline">
+          <Link to="/menu" className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
+            <Icon name="back" />
             Back to menu
           </Link>
-          <h1 className="mt-1 text-lg font-semibold text-slate-900">Your orders</h1>
-          <p className="text-xs text-slate-500">Table {session.tableLabel}</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-stone-900">Your orders</h1>
+          <p className="text-xs text-stone-500">Table {session.tableLabel}</p>
         </div>
         <Button variant="secondary" onClick={() => void orders.refetch()}>
           Refresh
@@ -128,8 +134,9 @@ export function OrdersPage() {
         <div className="px-4 pt-3">
           <Link
             to="/bill"
-            className="inline-flex rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 transition hover:bg-stone-100"
           >
+            <Icon name="receipt" />
             View table bill
           </Link>
         </div>
@@ -140,29 +147,29 @@ export function OrdersPage() {
           <EmptyState>No orders yet.</EmptyState>
           <Link
             to="/menu"
-            className="mt-4 inline-flex rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white"
+            className="mt-4 inline-flex min-h-12 items-center rounded-lg bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800"
           >
             Browse the menu
           </Link>
         </div>
       ) : (
-        <ul className="divide-y divide-slate-100 px-4">
+        <ul className="space-y-3 p-4">
           {orders.data.map((order) => (
             <li key={order.id}>
-              <Link to={`/orders/${order.id}`} className="block py-4">
+              <Link to={`/orders/${order.id}`} className="block rounded-xl border border-stone-200 p-4 shadow-card transition hover:border-brand-300">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-semibold text-slate-900">{order.shortCode}</p>
-                    <p className="text-sm text-slate-600">{summary(order)}</p>
-                    <p className="mt-1 text-xs text-slate-500">{when(order.createdAt)}</p>
+                    <p className="text-lg font-bold text-stone-900">{order.shortCode}</p>
+                    <p className="text-sm text-stone-600">{summary(order)}</p>
+                    <p className="mt-1 text-xs text-stone-500">{when(order.createdAt)}</p>
                   </div>
                   <div className="text-right">
                     <span
-                      className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${STATUS_TONE[order.status]}`}
+                      className={`inline-flex rounded-full px-3 py-1 text-sm font-medium ${STATUS_TONE[order.status]}`}
                     >
                       {STATUS_LABEL[order.status]}
                     </span>
-                    <p className="mt-2 text-sm font-medium text-slate-900">
+                    <p className="mt-2 text-base font-semibold text-stone-900 tabular-nums">
                       {formatMoney(order.totalMinor, session.currency)}
                     </p>
                   </div>
@@ -181,25 +188,38 @@ export function OrdersPage() {
 function ProgressStrip({ ticket }: { ticket: OrderTicket }) {
   const current = PROGRESS.findIndex((step) => step.status === ticket.status);
   return (
-    <div className="mt-3">
-      <p className="text-sm font-medium text-slate-900">{STATION_LABEL[ticket.station]}</p>
-      <ol className="mt-2 grid grid-cols-4 gap-1 text-center text-[11px]">
+    <div className="mt-3 rounded-xl border border-stone-200 p-4 shadow-card">
+      <p className="text-base font-semibold text-stone-900">{STATION_LABEL[ticket.station]}</p>
+      <ol className="mt-3 grid grid-cols-4 text-center text-xs">
         {PROGRESS.map((step, index) => {
           const done = current >= index;
           return (
             <li
               key={step.status}
-              className={`rounded px-1 py-1 ${
-                done ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-500'
-              }`}
+              aria-current={current === index ? 'step' : undefined}
+              className={`relative ${done ? 'font-semibold text-stone-900' : 'text-stone-500'}`}
             >
+              {index > 0 && (
+                <span
+                  aria-hidden
+                  className={`absolute top-3.5 right-1/2 h-0.5 w-full ${done ? 'bg-brand-700' : 'bg-stone-200'}`}
+                />
+              )}
+              <span
+                aria-hidden
+                className={`relative z-10 mx-auto mb-1.5 flex h-7 w-7 items-center justify-center rounded-full ${
+                  done ? 'bg-brand-700 text-white' : 'border-2 border-stone-200 bg-white'
+                }`}
+              >
+                {done && <Icon name="check" className="h-4 w-4" />}
+              </span>
               {step.label}
             </li>
           );
         })}
       </ol>
       {ticket.status === 'cancelled' && (
-        <p className="mt-1 text-xs text-slate-500">This station was cancelled.</p>
+        <p className="mt-1 text-xs text-stone-500">This station was cancelled.</p>
       )}
     </div>
   );
@@ -358,23 +378,20 @@ export function OrderDetailPage() {
 
   return (
     <main className="mx-auto min-h-full w-full max-w-2xl bg-white pb-8">
-      {!online && (
-        <div className="bg-slate-900 px-4 py-2 text-center text-sm text-white">
-          You are offline. Some things may not update.
-        </div>
-      )}
+      {!online && <OfflineBanner />}
       {unstable && <UnstableBanner />}
-      <header className="flex items-start justify-between gap-2 border-b border-slate-200 px-4 py-3">
+      <header className="flex items-start justify-between gap-2 border-b border-stone-200 px-4 py-3">
         <div>
-          <Link to="/orders" className="text-sm text-slate-600 underline">
+          <Link to="/orders" className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
+            <Icon name="back" />
             Back to orders
           </Link>
-          <h1 className="mt-1 text-lg font-semibold text-slate-900">{data.shortCode}</h1>
-          <p className="text-xs text-slate-500">{when(data.createdAt)}</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-stone-900">{data.shortCode}</h1>
+          <p className="text-xs text-stone-500">{when(data.createdAt)}</p>
         </div>
         <div className="flex flex-col items-end gap-2">
           <span
-            className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${STATUS_TONE[data.status]}`}
+            className={`inline-flex rounded-full px-3 py-1 text-sm font-medium ${STATUS_TONE[data.status]}`}
           >
             {STATUS_LABEL[data.status]}
           </span>
@@ -393,7 +410,7 @@ export function OrderDetailPage() {
         <div className="px-4 pt-3">
           <Alert tone={reordered ? 'info' : 'warning'}>{reorderNotice}</Alert>
           {reordered && (
-            <Link to="/cart" className="mt-2 inline-block text-sm text-slate-700 underline">
+            <Link to="/cart" className="mt-2 inline-block text-sm text-stone-700 underline">
               Go to cart
             </Link>
           )}
@@ -464,35 +481,35 @@ export function OrderDetailPage() {
       )}
 
       <section className="mt-4 px-4">
-        <h2 className="text-sm font-semibold text-slate-900">Order</h2>
-        <ul className="mt-2 divide-y divide-slate-100">
+        <h2 className="text-xl font-bold tracking-tight text-stone-900">Order</h2>
+        <ul className="mt-2 divide-y divide-stone-100">
           {data.items.map((line) => (
             <li key={line.id} className="py-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className={`font-medium ${line.voided ? 'text-slate-400 line-through' : 'text-slate-900'}`}>
+                  <p className={`font-medium ${line.voided ? 'text-stone-400 line-through' : 'text-stone-900'}`}>
                     {line.quantity}× {line.itemName}
                   </p>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-stone-500">
                     {line.sizeName}
                     {line.options.length > 0 &&
                       ` · ${line.options.map((option) => option.name).join(', ')}`}
                   </p>
-                  {line.note && <p className="mt-1 text-xs text-slate-500">{line.note}</p>}
+                  {line.note && <p className="mt-1 text-xs text-stone-500">{line.note}</p>}
                 </div>
-                <p className="shrink-0 text-sm font-medium text-slate-900">
+                <p className="shrink-0 text-sm font-medium text-stone-900">
                   {formatMoney(line.lineTotalMinor, session.currency)}
                 </p>
               </div>
             </li>
           ))}
         </ul>
-        {data.note && <p className="mt-2 text-sm text-slate-600">Note: {data.note}</p>}
-        <div className="mt-3 flex items-center justify-between border-t border-slate-200 pt-3">
-          <span className="text-sm text-slate-600">
+        {data.note && <p className="mt-2 text-sm text-stone-600">Note: {data.note}</p>}
+        <div className="mt-3 flex items-center justify-between border-t border-stone-200 pt-3">
+          <span className="text-sm text-stone-600">
             {data.paymentPref === 'table' ? 'Pay at table' : 'Pay at counter'}
           </span>
-          <span className="text-lg font-semibold text-slate-900">
+          <span className="text-2xl font-bold text-stone-900 tabular-nums">
             {formatMoney(data.totalMinor, session.currency)}
           </span>
         </div>

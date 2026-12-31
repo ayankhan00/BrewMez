@@ -1,6 +1,7 @@
 import type { DeviceSession } from '@brewmez/shared';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { BrandMark } from '../../components/icons';
 import { Button } from '../../components/ui';
 import { ApiError } from '../../lib/api';
 import { fetchMenu, startDeviceSession } from '../../lib/customer-api';
@@ -93,12 +94,10 @@ export function EntryPage() {
   }
 
   return (
-    <main className="flex min-h-full items-center justify-center bg-slate-50 p-6">
+    <main className="flex min-h-full items-center justify-center p-6">
       <div className="text-center">
-        <div className="mx-auto flex h-16 w-16 animate-pulse items-center justify-center rounded-2xl bg-slate-900 text-2xl text-white">
-          ☕
-        </div>
-        <p className="mt-4 text-sm text-slate-600">Opening your table…</p>
+        <BrandMark className="mx-auto h-20 w-20 animate-pulse" />
+        <p className="mt-4 text-base text-stone-600">Opening your table…</p>
       </div>
     </main>
   );

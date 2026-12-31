@@ -8,6 +8,7 @@ import {
   requirePermission,
 } from '../../middleware/auth.js';
 import { ApiError } from '../../middleware/error.js';
+import { announceMenuChange } from '../../realtime/announce.js';
 import { parse } from '../../validation.js';
 import * as service from './service.js';
 
@@ -30,6 +31,8 @@ function assertSecurityFields(req: Request, patch: UpdateBranchSettingsRequest):
 
 export const adminSettingsRouter = Router();
 adminSettingsRouter.use(rejectPasswordChangePending, requirePermission('settings.other'));
+
+adminSettingsRouter.use('/branch-settings', announceMenuChange);
 
 adminSettingsRouter.get('/branch-settings', async (req, res, next) => {
   try {

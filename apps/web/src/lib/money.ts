@@ -1,8 +1,13 @@
+/** Plain decimals only: blank text must never be read as zero. */
+function decimalToHundredths(value: string): number | null {
+  const text = value.trim();
+  if (!/^\d+(\.\d{1,2})?$/.test(text)) return null;
+  return Math.round(Number(text) * 100);
+}
+
 /** Rupee text from a form to integer minor units; null when it is not a valid price. */
 export function rupeesToMinor(value: string): number | null {
-  const amount = Number(value.trim());
-  if (!Number.isFinite(amount) || amount < 0) return null;
-  return Math.round(amount * 100);
+  return decimalToHundredths(value);
 }
 
 export function minorToRupees(minor: number): string {
@@ -15,7 +20,6 @@ export function bpsToPercent(bps: number): string {
 }
 
 export function percentToBps(value: string): number | null {
-  const percent = Number(value.trim());
-  if (!Number.isFinite(percent) || percent < 0 || percent > 100) return null;
-  return Math.round(percent * 100);
+  const bps = decimalToHundredths(value);
+  return bps !== null && bps <= 10_000 ? bps : null;
 }

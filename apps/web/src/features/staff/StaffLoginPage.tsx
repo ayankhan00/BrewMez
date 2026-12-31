@@ -1,7 +1,8 @@
 import type { AuthSession } from '@brewmez/shared';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
+import { BrandMark } from '../../components/icons';
 import { Alert, Button, Input } from '../../components/ui';
 import { api, ApiError, errorMessage } from '../../lib/api';
 import { useMe } from '../../lib/session';
@@ -18,12 +19,16 @@ const ROLE_HOME: Record<AuthSession['user']['role'], string> = {
 export function StaffLoginPage() {
   const me = useMe();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   const login = useMutation({
     mutationFn: () => api.post<AuthSession>('/api/s/auth/login', { email, password }),
     onSuccess: (session) => {
+      // Nothing cached for the previous login may show for this one.
+      queryClient.clear();
+      queryClient.setQueryData(['me'], session);
       navigate(ROLE_HOME[session.user.role], { replace: true });
     },
   });
@@ -41,17 +46,18 @@ export function StaffLoginPage() {
           : '';
 
   return (
-    <main className="flex min-h-full items-center justify-center bg-slate-100 p-4">
+    <main className="flex min-h-full items-center justify-center p-4">
       <form
-        className="w-full max-w-sm space-y-4 rounded-xl bg-white p-6 shadow"
+        className="w-full max-w-sm space-y-4 rounded-2xl border border-stone-200 bg-white p-6 shadow-card sm:p-8"
         onSubmit={(event) => {
           event.preventDefault();
           login.mutate();
         }}
       >
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">BrewMez staff</h1>
-          <p className="mt-1 text-sm text-slate-500">Sign in to take orders.</p>
+          <BrandMark className="mb-5" />
+          <h1 className="text-2xl font-semibold tracking-tight text-stone-900">BrewMez staff</h1>
+          <p className="mt-1 text-sm text-stone-500">Sign in to take orders.</p>
         </div>
 
         <Input

@@ -13,3 +13,5 @@ e2e
 backups
 test-results
 playwright-report
+deploy
+docs

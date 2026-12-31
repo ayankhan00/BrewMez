@@ -1,5 +1,5 @@
 import { pool } from '../db/pool.js';
-import { branchChannel, deviceChannel, publish, type RealtimeEvent } from './hub.js';
+import { branchChannel, closeChannel, deviceChannel, publish, type RealtimeEvent } from './hub.js';
 
 export function notifyBranch(
   branchId: string,
@@ -14,7 +14,10 @@ export function notifyDevice(
   event: RealtimeEvent,
   data: object = {},
 ): void {
-  if (deviceSessionId) publish(deviceChannel(deviceSessionId), event, data);
+  if (!deviceSessionId) return;
+  const channel = deviceChannel(deviceSessionId);
+  publish(channel, event, data);
+  if (event === 'session.revoked') closeChannel(channel);
 }
 
 /** Staff and devices use separate channels, so menu changes fan out to live device sessions. */
@@ -31,4 +34,16 @@ export async function notifyBranchDevices(
     [brandId, branchId],
   );
   for (const row of rows) notifyDevice(row.id, event, data);
+}
+
+/** The menu belongs to the brand, so an edit reaches the staff and phones of every branch. */
+export async function notifyBrandMenuChanged(brandId: string): Promise<void> {
+  const { rows } = await pool.query<{ id: string }>(
+    'select id from branches where brand_id = $1 and active',
+    [brandId],
+  );
+  for (const { id } of rows) {
+    notifyBranch(id, 'menu.changed');
+    await notifyBranchDevices(brandId, id, 'menu.changed');
+  }
 }

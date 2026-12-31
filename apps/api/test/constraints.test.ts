@@ -45,7 +45,7 @@ function addLine(
 }
 
 describe('migrations', () => {
-  it('applied all seven migrations on a clean database', async () => {
+  it('applied every migration on a clean database', async () => {
     const { rows } = await testPool.query<{ name: string }>(
       'select name from schema_migrations order by name',
     );
@@ -57,6 +57,7 @@ describe('migrations', () => {
       '005_orders_billing.sql',
       '006_audit_indexes.sql',
       '007_amendments.sql',
+      '008_line_positions.sql',
     ]);
   });
 });

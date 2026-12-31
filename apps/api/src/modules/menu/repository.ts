@@ -101,8 +101,10 @@ export async function insertCategory(
   input: { name: string; station: Station },
 ): Promise<Category> {
   const { rows } = await client.query<CategoryRow>(
-    `insert into categories (brand_id, name, station)
-     values ($1, $2, $3) returning ${CATEGORY_FIELDS}`,
+    `insert into categories (brand_id, name, station, sort_order)
+     values ($1, $2, $3,
+       (select coalesce(max(sort_order) + 1, 0) from categories where brand_id = $1))
+     returning ${CATEGORY_FIELDS}`,
     [brandId, input.name, input.station],
   );
   return rows[0]!;
@@ -225,8 +227,10 @@ export async function insertItem(
   input: { name: string; categoryId: string; description?: string; imageUrl?: string },
 ): Promise<string> {
   const { rows } = await client.query<{ id: string }>(
-    `insert into items (brand_id, category_id, name, description, image_url)
-     values ($1, $2, $3, $4, $5) returning id`,
+    `insert into items (brand_id, category_id, name, description, image_url, sort_order)
+     values ($1, $2, $3, $4, $5,
+       (select coalesce(max(sort_order) + 1, 0) from items where category_id = $2))
+     returning id`,
     [brandId, input.categoryId, input.name, input.description ?? null, input.imageUrl ?? null],
   );
   return rows[0]!.id;
@@ -413,11 +417,13 @@ export async function findOptionGroup(brandId: string, id: string): Promise<Opti
 export async function insertOptionGroup(
   client: PoolClient,
   brandId: string,
-  input: { name: string; minSelect: number; maxSelect: number; sortOrder: number },
+  input: { name: string; minSelect: number; maxSelect: number; sortOrder: number | null },
 ): Promise<OptionGroup> {
   const { rows } = await client.query<GroupRow>(
     `insert into option_groups (brand_id, name, min_select, max_select, sort_order)
-     values ($1, $2, $3, $4, $5) returning ${GROUP_FIELDS}`,
+     values ($1, $2, $3, $4, coalesce($5::int,
+       (select coalesce(max(sort_order) + 1, 0) from option_groups where brand_id = $1)))
+     returning ${GROUP_FIELDS}`,
     [brandId, input.name, input.minSelect, input.maxSelect, input.sortOrder],
   );
   return { ...rows[0]!, options: [] };
@@ -447,11 +453,13 @@ export async function findOption(brandId: string, id: string): Promise<MenuOptio
 export async function insertOption(
   client: PoolClient,
   brandId: string,
-  input: { groupId: string; name: string; priceDeltaMinor: number; sortOrder: number },
+  input: { groupId: string; name: string; priceDeltaMinor: number; sortOrder: number | null },
 ): Promise<MenuOption> {
   const { rows } = await client.query<OptionRow>(
     `insert into options (brand_id, group_id, name, price_delta_minor, sort_order)
-     values ($1, $2, $3, $4, $5) returning ${OPTION_FIELDS}`,
+     values ($1, $2, $3, $4, coalesce($5::int,
+       (select coalesce(max(sort_order) + 1, 0) from options where group_id = $2)))
+     returning ${OPTION_FIELDS}`,
     [brandId, input.groupId, input.name, input.priceDeltaMinor, input.sortOrder],
   );
   return toOption(rows[0]!);

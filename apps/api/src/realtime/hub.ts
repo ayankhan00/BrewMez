@@ -12,8 +12,15 @@ export const REALTIME_EVENTS = [
 ] as const;
 export type RealtimeEvent = (typeof REALTIME_EVENTS)[number];
 
+/** Who a staff stream belongs to, so it can be cut when that login ends. */
+export interface StreamOwner {
+  userId: string;
+  sessionId: string;
+}
+
 interface Subscriber {
   res: Response;
+  owner?: StreamOwner | undefined;
   heartbeat: NodeJS.Timeout;
 }
 
@@ -28,7 +35,7 @@ export function deviceChannel(deviceSessionId: string): string {
   return `device:${deviceSessionId}`;
 }
 
-export function subscribe(res: Response, channel: string): void {
+export function subscribe(res: Response, channel: string, owner?: StreamOwner): void {
   res.status(200);
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, no-transform');
@@ -47,12 +54,13 @@ export function subscribe(res: Response, channel: string): void {
     subscribers = new Set();
     channels.set(channel, subscribers);
   }
-  const subscriber: Subscriber = { res, heartbeat };
+  const subscriber: Subscriber = { res, owner, heartbeat };
   subscribers.add(subscriber);
 
   const cleanup = () => {
     clearInterval(heartbeat);
-    subscribers?.delete(subscriber);
+    subscribers.delete(subscriber);
+    if (subscribers.size === 0 && channels.get(channel) === subscribers) channels.delete(channel);
     res.off('close', cleanup);
   };
   res.once('close', cleanup);
@@ -64,6 +72,20 @@ export function publish(channel: string, event: RealtimeEvent, data: object): vo
   const payload = `event: ${event}\nid: ${nextId++}\ndata: ${JSON.stringify(data)}\n\n`;
   for (const subscriber of subscribers) {
     if (!subscriber.res.writableEnded) subscriber.res.write(payload);
+  }
+}
+
+/** Ends every stream on a channel; the browser's next connect is refused by authentication. */
+export function closeChannel(channel: string): void {
+  for (const subscriber of [...(channels.get(channel) ?? [])]) subscriber.res.end();
+}
+
+/** Ends the live streams of staff logins that were just signed out or revoked. */
+export function closeStaffStreams(matches: (owner: StreamOwner) => boolean): void {
+  for (const subscribers of [...channels.values()]) {
+    for (const subscriber of [...subscribers]) {
+      if (subscriber.owner && matches(subscriber.owner)) subscriber.res.end();
+    }
   }
 }
 

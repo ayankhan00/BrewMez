@@ -98,6 +98,7 @@ export async function createItem(brandId: string, input: CreateItemInput): Promi
     throw invalid('Only one size can be the default', 'sizes');
   }
 
+  const hasDefault = input.sizes.some((size) => size.isDefault);
   const id = await withTransaction(async (client) => {
     if (!(await repository.categoryBelongsToBrand(client, brandId, input.categoryId))) {
       throw notFound('Category');
@@ -108,7 +109,7 @@ export async function createItem(brandId: string, input: CreateItemInput): Promi
         itemId,
         name: size.name,
         priceMinor: size.priceMinor,
-        isDefault: size.isDefault ?? index === 0,
+        isDefault: hasDefault ? size.isDefault === true : index === 0,
         sortOrder: size.sortOrder ?? index,
       });
     }
@@ -186,7 +187,10 @@ export async function updateSize(
   const priceMinor = input.priceMinor ?? current.priceMinor;
   const priceChanged = priceMinor !== current.priceMinor;
 
-  // Screen A3: at least one active size and exactly one default.
+  // Screen A3: at least one active size and exactly one default, which must be active.
+  if (input.isDefault && !(input.active ?? current.active)) {
+    throw invalid('Only an active size can be the default', 'isDefault');
+  }
   if (input.active === false || input.isDefault === false) {
     const counts = await repository.sizeCounts(current.itemId);
     if (input.active === false && current.active && counts.active <= 1) {
@@ -266,7 +270,7 @@ export async function createOptionGroup(
       name: input.name,
       minSelect,
       maxSelect,
-      sortOrder: input.sortOrder ?? 0,
+      sortOrder: input.sortOrder ?? null,
     }),
   );
   return group;
@@ -301,7 +305,7 @@ export async function addOption(groupId: string, brandId: string, input: CreateO
       groupId,
       name: input.name,
       priceDeltaMinor: input.priceDeltaMinor,
-      sortOrder: input.sortOrder ?? 0,
+      sortOrder: input.sortOrder ?? null,
     }),
   );
 }

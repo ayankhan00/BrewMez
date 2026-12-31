@@ -42,3 +42,33 @@ jobs:
       - run: npm run web:build
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+
+  # Builds the image and runs the VPS setup from docs/deploy-hostinger-vps.md end to end.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BACKUP_DIR: ${{ github.workspace }}/../brewmez-backups
+      OWNER_EMAIL: owner@example.test
+      OWNER_PASSWORD: ci-only-owner-password
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh deploy/init-env.sh localhost
+      - run: sh deploy/deploy.sh
+      - name: Seed, then sign in over HTTPS
+        run: |
+          (cd deploy && docker compose exec -T -e OWNER_EMAIL -e OWNER_PASSWORD app npm run seed-pulse -w @brewmez/api > /dev/null)
+          curl -fsSk https://localhost/healthz
+          curl -fsSk https://localhost/ | grep -q '<div id="root"'
+          curl -fsSk -o /dev/null https://localhost/api/s/auth/login \
+            -H 'origin: https://localhost' -H 'x-requested-by: web' -H 'content-type: application/json' \
+            -d "{\"email\":\"$OWNER_EMAIL\",\"password\":\"$OWNER_PASSWORD\"}"
+      - name: Update with a backup, then restore it
+        run: |
+          sh deploy/deploy.sh
+          file="$(ls "$BACKUP_DIR"/*.gpg)"
+          sh deploy/restore.sh "$file"
+          echo replace | sh deploy/restore.sh --replace "$file"
+          curl -fsSk https://localhost/healthz
+      - if: failure()
+        run: cd deploy && docker compose logs --tail 200

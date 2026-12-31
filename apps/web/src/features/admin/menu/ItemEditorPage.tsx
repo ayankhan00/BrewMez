@@ -43,10 +43,10 @@ export function ItemEditorPage() {
   return (
     <div className="space-y-4">
       <div>
-        <Link to="/admin/menu" className="text-sm text-slate-600 hover:underline">
+        <Link to="/admin/menu" className="text-sm text-stone-600 hover:underline">
           ← Menu
         </Link>
-        <h1 className="mt-1 text-xl font-semibold text-slate-900">{item.data.name}</h1>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-stone-900">{item.data.name}</h1>
       </div>
 
       <DetailsSection item={item.data} categories={categories.data} />
@@ -195,7 +195,12 @@ function SizesSection({ item }: { item: MenuItem }) {
           !item.sizes.find((size) => size.id === row.id)?.isDefault,
       );
       for (const row of defaulting) {
-        await api.patch(`/api/a/sizes/${row.id}`, { isDefault: true });
+        const original = item.sizes.find((size) => size.id === row.id);
+        // Only an active size can be the default, so a reactivated one is switched on with it.
+        await api.patch(`/api/a/sizes/${row.id}`, {
+          isDefault: true,
+          ...(row.active && !original?.active ? { active: true } : {}),
+        });
       }
       for (const [index, row] of rows.entries()) {
         if (!row.id) {
@@ -260,7 +265,7 @@ function SizesSection({ item }: { item: MenuItem }) {
     <Section title="Sizes" description="Exactly one default size, at least one active.">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="text-xs tracking-wide text-slate-500 uppercase">
+          <thead className="text-xs tracking-wide text-stone-500 uppercase">
             <tr>
               <th className="pb-2">Name</th>
               <th className="pb-2">Price (Rs.)</th>
@@ -270,11 +275,11 @@ function SizesSection({ item }: { item: MenuItem }) {
           </thead>
           <tbody>
             {rows.map((row, index) => (
-              <tr key={row.key} className="border-t border-slate-100">
+              <tr key={row.key} className="border-t border-stone-100">
                 <td className="py-2 pr-2">
                   <input
                     aria-label="Size name"
-                    className="w-full rounded-md border border-slate-300 px-2 py-1 text-sm"
+                    className="w-full rounded-md border border-stone-300 px-2 py-1 text-sm"
                     value={row.name}
                     onChange={(event) =>
                       setRows(
@@ -289,7 +294,7 @@ function SizesSection({ item }: { item: MenuItem }) {
                   <input
                     aria-label="Price in rupees"
                     inputMode="decimal"
-                    className="w-24 rounded-md border border-slate-300 px-2 py-1 text-sm"
+                    className="w-24 rounded-md border border-stone-300 px-2 py-1 text-sm"
                     value={row.price}
                     onChange={(event) =>
                       setRows(
@@ -382,7 +387,7 @@ function SizesSection({ item }: { item: MenuItem }) {
           </>
         }
       >
-        <ul className="space-y-1 text-sm text-slate-700">
+        <ul className="space-y-1 text-sm text-stone-700">
           {(confirm ?? []).map((change) => (
             <li key={change.label}>
               {change.label}: {formatMoney(change.from)} → {formatMoney(change.to)}
@@ -444,14 +449,14 @@ function GroupsSection({ item, groups }: { item: MenuItem; groups: OptionGroup[]
               onDragStart={() => setDragId(group.id)}
               onDragOver={(event) => event.preventDefault()}
               onDrop={() => dropOn(group.id)}
-              className="flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-sm"
+              className="flex items-center gap-2 rounded-md border border-stone-200 px-3 py-2 text-sm"
             >
-              <span className="cursor-grab text-slate-400" aria-hidden>
+              <span className="cursor-grab text-stone-400" aria-hidden>
                 ⋮⋮
               </span>
               <span className="flex-1">
                 {group.name}{' '}
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-stone-500">
                   ({group.minSelect}–{group.maxSelect})
                 </span>
               </span>

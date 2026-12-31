@@ -2,6 +2,7 @@ import type { StaffUser, UpdateUserRequest } from '@brewmez/shared';
 import { writeAudit } from '../../audit.js';
 import { withTransaction } from '../../db/tx.js';
 import { ApiError } from '../../middleware/error.js';
+import { closeStaffStreams } from '../../realtime/hub.js';
 import { generateTemporaryPassword, hashPassword } from '../auth/password.js';
 import * as authRepository from '../auth/repository.js';
 import * as repository from './repository.js';
@@ -97,6 +98,7 @@ export async function updateStaff(input: {
       meta: { from: { role: current.role, active: current.active }, to: input.patch },
     });
   });
+  if (input.patch.active === false) closeStaffStreams((owner) => owner.userId === input.id);
   return getStaff(input.brandId, input.id);
 }
 
@@ -121,6 +123,7 @@ export async function resetStaffPassword(input: {
       entityId: input.id,
     });
   });
+  closeStaffStreams((owner) => owner.userId === input.id);
   return temporaryPassword;
 }
 
@@ -141,4 +144,5 @@ export async function revokeStaffSessions(input: {
       entityId: input.id,
     });
   });
+  closeStaffStreams((owner) => owner.userId === input.id);
 }

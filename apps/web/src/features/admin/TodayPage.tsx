@@ -24,8 +24,8 @@ export function TodayPage() {
     <div className="space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">Today</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Today</h1>
+          <p className="text-xs text-stone-500">
             Business date {data.businessDate}. Refreshes every minute.
           </p>
         </div>
@@ -48,7 +48,7 @@ export function TodayPage() {
       </section>
 
       <Section title="Reconciliation">
-        <dl className="grid gap-2 text-sm sm:grid-cols-2">
+        <dl className="grid gap-x-10 gap-y-2 text-sm sm:grid-cols-2">
           <Row label="Billed" value={formatMoney(data.billedMinor, data.currency)} />
           <Row label="Paid" value={formatMoney(data.paidMinor, data.currency)} />
           <Row label="Unpaid closes" value={formatMoney(data.unpaidCloses.totalMinor, data.currency)} />
@@ -56,7 +56,7 @@ export function TodayPage() {
           <Row label="Tax collected" value={formatMoney(data.taxCollectedMinor, data.currency)} />
           <Row label="Net paid" value={formatMoney(data.netPaidMinor, data.currency)} />
         </dl>
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-stone-500">
           Net paid plus unpaid closes of {data.unpaidCloses.count} should explain billed, once voids
           are allowed for.
         </p>
@@ -65,22 +65,22 @@ export function TodayPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Section title="Top items">
           {data.topItems.length === 0 ? (
-            <p className="text-sm text-slate-500">Nothing sold yet.</p>
+            <p className="text-sm text-stone-500">Nothing sold yet.</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-slate-500">
+                <tr className="text-left text-xs text-stone-500">
                   <th className="pb-2">Item</th>
                   <th className="pb-2 text-right">Qty</th>
                   <th className="pb-2 text-right">Revenue</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-stone-100">
                 {data.topItems.map((item) => (
                   <tr key={item.name}>
                     <td className="py-2">{item.name}</td>
-                    <td className="py-2 text-right">{item.quantity}</td>
-                    <td className="py-2 text-right">
+                    <td className="py-2 text-right tabular-nums">{item.quantity}</td>
+                    <td className="py-2 text-right tabular-nums">
                       {formatMoney(item.revenueMinor, data.currency)}
                     </td>
                   </tr>
@@ -92,18 +92,18 @@ export function TodayPage() {
 
         <Section title="By payment method">
           {data.byMethod.length === 0 ? (
-            <p className="text-sm text-slate-500">No payments yet.</p>
+            <p className="text-sm text-stone-500">No payments yet.</p>
           ) : (
-            <ul className="divide-y divide-slate-100 text-sm">
+            <ul className="divide-y divide-stone-100 text-sm">
               {data.byMethod.map((entry) => (
                 <li key={entry.method} className="flex items-center justify-between py-2">
                   <span>
                     {METHOD_LABEL[entry.method]}{' '}
-                    <span className="text-xs text-slate-500">({entry.count})</span>
+                    <span className="text-xs text-stone-500">({entry.count})</span>
                   </span>
                   <span>
                     {formatMoney(entry.amountMinor, data.currency)}
-                    <span className="ml-2 text-xs text-slate-500">
+                    <span className="ml-2 text-xs text-stone-500">
                       tax {formatMoney(entry.taxMinor, data.currency)}
                     </span>
                   </span>
@@ -119,10 +119,10 @@ export function TodayPage() {
 
 function Card({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="mt-1 text-xl font-semibold text-slate-900">{value}</p>
-      <p className="mt-1 text-xs text-slate-500">{hint}</p>
+    <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-card">
+      <p className="text-sm font-medium text-stone-600">{label}</p>
+      <p className="mt-2 text-3xl font-bold tracking-tight text-stone-900 tabular-nums">{value}</p>
+      <p className="mt-1 text-xs text-stone-500">{hint}</p>
     </div>
   );
 }
@@ -130,8 +130,8 @@ function Card({ label, value, hint }: { label: string; value: string; hint: stri
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4">
-      <dt className="text-slate-600">{label}</dt>
-      <dd className="font-medium text-slate-900">{value}</dd>
+      <dt className="text-stone-600">{label}</dt>
+      <dd className="font-medium text-stone-900 tabular-nums">{value}</dd>
     </div>
   );
 }

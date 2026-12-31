@@ -18,6 +18,10 @@ export function unlockSound(): void {
   unlocked = true;
 }
 
+export function lockSound(): void {
+  unlocked = false;
+}
+
 export function soundUnlocked(): boolean {
   return unlocked;
 }

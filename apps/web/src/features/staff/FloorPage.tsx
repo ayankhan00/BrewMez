@@ -160,7 +160,7 @@ export function FloorPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          <h1 className="text-lg font-semibold text-slate-900">Floor</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Floor</h1>
           {data.orderingEnabled ? (
             <span className="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800">
               Ordering open
@@ -182,7 +182,7 @@ export function FloorPage() {
           </Button>
           <Link
             to="/staff/new-order"
-            className="inline-flex min-h-14 items-center rounded-md bg-slate-900 px-4 text-sm font-medium text-white"
+            className="inline-flex min-h-14 items-center rounded-lg bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800"
           >
             New order
           </Link>
@@ -197,15 +197,15 @@ export function FloorPage() {
             {data.pending.map((order) => (
               <li
                 key={order.id}
-                className={`rounded-lg border p-3 transition ${
+                className={`rounded-xl border p-4 transition ${
                   flashing.has(order.id)
                     ? 'border-amber-400 bg-amber-50'
-                    : 'border-slate-200 bg-white'
+                    : 'border-stone-200 bg-white'
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-slate-900">
+                    <p className="text-lg font-bold text-stone-900">
                       Table {order.tableLabel} · {order.shortCode}
                       {order.newDevice && (
                         <span className="ml-2 rounded bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800">
@@ -213,29 +213,29 @@ export function FloorPage() {
                         </span>
                       )}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-stone-500">
                       {order.minutesWaiting} min waiting · {order.deviceLabel} ·{' '}
                       {order.paymentPref === 'table' ? 'Pay at table' : 'Pay at counter'}
                     </p>
-                    <ul className="mt-2 text-sm text-slate-700">
+                    <ul className="mt-2 text-base text-stone-800">
                       {order.items.slice(0, 3).map((line) => (
                         <li key={line.id}>
                           {line.quantity}× {line.itemName} ({line.sizeName})
                         </li>
                       ))}
                       {order.items.length > 3 && (
-                        <li className="text-slate-500">and {order.items.length - 3} more</li>
+                        <li className="text-stone-500">and {order.items.length - 3} more</li>
                       )}
                     </ul>
-                    {order.note && <p className="mt-1 text-xs text-slate-500">Note: {order.note}</p>}
+                    {order.note && <p className="mt-1 text-xs text-stone-500">Note: {order.note}</p>}
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold text-slate-900">
+                    <p className="text-lg font-bold text-stone-900 tabular-nums">
                       {formatMoney(order.totalMinor, data.currency)}
                     </p>
                     <div className="mt-2 flex flex-wrap justify-end gap-2">
                       <Button
-                        className="min-h-14 bg-green-600 hover:bg-green-700"
+                        variant="success" className="min-h-14"
                         disabled={!online || busy}
                         onClick={() => accept.mutate(order.id)}
                       >
@@ -256,7 +256,7 @@ export function FloorPage() {
                       {order.clientDeviceId && (
                         <Button
                           variant="ghost"
-                          className="min-h-14 text-red-700"
+                          className="min-h-14 text-red-700!"
                           disabled={!online || busy}
                           onClick={() => {
                             setBlocking(order);
@@ -291,29 +291,29 @@ export function FloorPage() {
             {data.tables.map((table) => (
               <li
                 key={table.id}
-                className={`rounded-lg border p-3 ${
+                className={`overflow-hidden rounded-xl border ${
                   table.stale
                     ? 'border-amber-500 bg-amber-50'
                     : table.state === 'ready'
                       ? 'border-amber-400 bg-amber-50'
                       : table.state === 'occupied'
-                        ? 'border-slate-300 bg-white'
-                        : 'border-slate-200 bg-slate-50'
+                        ? 'border-brand-300 bg-white shadow-card'
+                        : 'border-stone-200 bg-stone-50'
                 }`}
               >
                 {table.state === 'empty' ? (
-                  <>
-                    <p className="font-semibold text-slate-900">{table.label}</p>
-                    <p className="text-xs text-slate-500">Empty</p>
-                  </>
+                  <div className="p-4">
+                    <p className="text-xl font-bold text-stone-500">{table.label}</p>
+                    <p className="text-sm text-stone-500">Empty</p>
+                  </div>
                 ) : (
-                  <Link to={`/staff/tables/${table.id}`} className="block">
-                    <p className="font-semibold text-slate-900">{table.label}</p>
-                    <p className="text-xs text-slate-600 capitalize">{table.state}</p>
-                    <p className="text-sm text-slate-800">
+                  <Link to={`/staff/tables/${table.id}`} className="block h-full p-4 transition hover:bg-brand-50">
+                    <p className="text-xl font-bold text-stone-900">{table.label}</p>
+                    <p className="text-sm font-medium text-stone-600 capitalize">{table.state}</p>
+                    <p className="mt-2 text-base font-semibold text-stone-900 tabular-nums">
                       {formatMoney(table.runningTotalMinor, data.currency)}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-stone-500">
                       {table.minutesOpen ?? 0} min open
                       {table.readyCount > 0 ? ` · ${table.readyCount} ready` : ''}
                     </p>
@@ -332,12 +332,12 @@ export function FloorPage() {
 
       {isManager && recentlyClosed.data && recentlyClosed.data.length > 0 && (
         <Section title="Recently closed" description="Last 30 minutes. Reopen inside the window.">
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-stone-100">
             {recentlyClosed.data.map((session) => (
               <li key={session.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <div>
-                  <p className="text-sm font-medium text-slate-900">Table {session.tableLabel}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm font-medium text-stone-900">Table {session.tableLabel}</p>
+                  <p className="text-xs text-stone-500">
                     {formatMoney(session.totalMinor, data.currency)} · {session.closeReason.replace('_', ' ')}
                   </p>
                 </div>
@@ -363,14 +363,14 @@ export function FloorPage() {
             {data.readyTickets.map((ticket) => (
               <li
                 key={ticket.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 p-2"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-stone-200 p-2"
               >
-                <span className="text-sm text-slate-800">
+                <span className="text-sm text-stone-800">
                   Table {ticket.tableLabel} · {ticket.shortCode} ·{' '}
                   <span className="capitalize">{ticket.station}</span>
                 </span>
                 <Button
-                  className="min-h-14 bg-green-600 hover:bg-green-700"
+                  variant="success" className="min-h-14"
                   disabled={!online || busy}
                   onClick={() => serving.mutate(ticket.id)}
                 >
@@ -405,7 +405,7 @@ export function FloorPage() {
           </>
         }
       >
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-stone-600">
           {data.orderingEnabled
             ? 'New customer orders will be refused. Orders already pending or accepted are not affected.'
             : 'Customers can place orders again.'}
@@ -434,7 +434,7 @@ export function FloorPage() {
           </>
         }
       >
-        <p className="text-sm text-slate-600">Choose a reason. The customer sees it.</p>
+        <p className="text-sm text-stone-600">Choose a reason. The customer sees it.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {REASON_KEYS.map((key) => (
             <button
@@ -443,15 +443,15 @@ export function FloorPage() {
               onClick={() => setReason(key)}
               className={`min-h-14 rounded-md border px-3 text-sm ${
                 reason === key
-                  ? 'border-slate-900 bg-slate-900 text-white'
-                  : 'border-slate-300 bg-white text-slate-700'
+                  ? 'border-brand-700 bg-brand-700 text-white'
+                  : 'border-stone-300 bg-white text-stone-700'
               }`}
             >
               {REASON_LABEL[key]}
             </button>
           ))}
         </div>
-        <label className="mt-3 block text-sm font-medium text-slate-700" htmlFor="reject-note">
+        <label className="mt-3 block text-sm font-medium text-stone-700" htmlFor="reject-note">
           Note (optional)
         </label>
         <textarea
@@ -459,7 +459,7 @@ export function FloorPage() {
           value={note}
           maxLength={200}
           onChange={(event) => setNote(event.target.value)}
-          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
         />
       </Dialog>
 
@@ -490,11 +490,11 @@ export function FloorPage() {
           </>
         }
       >
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-stone-600">
           Blocking signs this phone out and refuses new orders from it at this branch.
         </p>
         {blocking && (
-          <dl className="mt-3 space-y-1 text-sm text-slate-700">
+          <dl className="mt-3 space-y-1 text-sm text-stone-700">
             <div>
               <dt className="inline font-medium">Device: </dt>
               <dd className="inline">{blocking.deviceLabel}</dd>
@@ -509,7 +509,7 @@ export function FloorPage() {
             </div>
           </dl>
         )}
-        <p className="mt-3 text-sm font-medium text-slate-700">Duration</p>
+        <p className="mt-3 text-sm font-medium text-stone-700">Duration</p>
         <div className="mt-1 flex flex-wrap gap-2">
           {([1, 24, 168] as const).map((hours) => (
             <button
@@ -518,15 +518,15 @@ export function FloorPage() {
               onClick={() => setBlockDuration(hours)}
               className={`min-h-14 rounded-md border px-3 text-sm ${
                 blockDuration === hours
-                  ? 'border-slate-900 bg-slate-900 text-white'
-                  : 'border-slate-300 bg-white text-slate-700'
+                  ? 'border-brand-700 bg-brand-700 text-white'
+                  : 'border-stone-300 bg-white text-stone-700'
               }`}
             >
               {hours === 1 ? '1 hour' : hours === 24 ? '24 hours' : '7 days'}
             </button>
           ))}
         </div>
-        <label className="mt-3 block text-sm font-medium text-slate-700" htmlFor="block-reason">
+        <label className="mt-3 block text-sm font-medium text-stone-700" htmlFor="block-reason">
           Reason (optional)
         </label>
         <textarea
@@ -534,16 +534,24 @@ export function FloorPage() {
           value={blockReason}
           maxLength={200}
           onChange={(event) => setBlockReason(event.target.value)}
-          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
         />
       </Dialog>
 
-      <ViewOrderDialog orderId={viewing} onClose={() => setViewing(null)} />
+      <ViewOrderDialog orderId={viewing} currency={data.currency} onClose={() => setViewing(null)} />
     </div>
   );
 }
 
-function ViewOrderDialog({ orderId, onClose }: { orderId: string | null; onClose: () => void }) {
+function ViewOrderDialog({
+  orderId,
+  currency,
+  onClose,
+}: {
+  orderId: string | null;
+  currency: string;
+  onClose: () => void;
+}) {
   const order = useQuery({
     queryKey: ['staff-order', orderId],
     queryFn: () => api.get<Order>(`/api/s/orders/${orderId}`),
@@ -556,20 +564,20 @@ function ViewOrderDialog({ orderId, onClose }: { orderId: string | null; onClose
       {order.isError && <ErrorState error={order.error} onRetry={() => void order.refetch()} />}
       {order.data && (
         <div className="space-y-3 text-sm">
-          <p className="font-semibold text-slate-900">{order.data.shortCode}</p>
+          <p className="font-semibold text-stone-900">{order.data.shortCode}</p>
           <ul className="space-y-2">
             {order.data.items.map((line) => (
               <li key={line.id} className="flex justify-between gap-2">
                 <span>
                   {line.quantity}× {line.itemName} ({line.sizeName}){line.options.length > 0 && ` · ${line.options.map((option) => option.name).join(', ')}`}
-                  {line.note && <span className="block text-xs text-slate-500">{line.note}</span>}
+                  {line.note && <span className="block text-xs text-stone-500">{line.note}</span>}
                 </span>
-                <span>{line.lineTotalMinor}</span>
+                <span>{formatMoney(line.lineTotalMinor, currency)}</span>
               </li>
             ))}
           </ul>
-          {order.data.note && <p className="text-slate-600">Note: {order.data.note}</p>}
-          <p className="text-slate-500">
+          {order.data.note && <p className="text-stone-600">Note: {order.data.note}</p>}
+          <p className="text-stone-500">
             {order.data.paymentPref === 'table' ? 'Pay at table' : 'Pay at counter'}
           </p>
         </div>

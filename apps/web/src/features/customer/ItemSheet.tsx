@@ -1,6 +1,7 @@
 import type { CustomerItem, CustomerOptionGroup } from '@brewmez/shared';
 import { formatMoney } from '@brewmez/shared';
 import { useMemo, useState } from 'react';
+import { Icon } from '../../components/icons';
 import { Button } from '../../components/ui';
 import type { CartLine } from './store';
 import { useCart } from './store';
@@ -71,7 +72,9 @@ export function ItemSheet({
     const count = (chosen[group.id] ?? []).length;
     return count < group.minSelect || count > group.maxSelect;
   });
-  const canAdd = item.available && orderingOpen && Boolean(size) && !brokenGroup;
+  const soldOutOption = chosenOptions.find((entry) => !entry.option.available)?.option;
+  const canAdd =
+    item.available && orderingOpen && Boolean(size) && !brokenGroup && !soldOutOption;
 
   function toggle(group: CustomerOptionGroup, optionId: string) {
     setChosen((current) => {
@@ -89,32 +92,32 @@ export function ItemSheet({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex flex-col justify-end bg-slate-900/40"
+      className="fixed inset-0 z-40 flex animate-fade flex-col justify-end bg-stone-900/50"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={item.name}
-        className="max-h-[92vh] overflow-y-auto rounded-t-2xl bg-white p-4 pb-6"
+        className="mx-auto max-h-[92dvh] w-full max-w-2xl animate-sheet overflow-y-auto rounded-t-3xl bg-white px-4 pt-5"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-lg font-semibold text-slate-900">{item.name}</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-stone-900">{item.name}</h2>
           <button
             type="button"
             aria-label="Close"
-            className="rounded-full px-3 py-1 text-slate-500 hover:bg-slate-100"
+            className="-mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200"
             onClick={onClose}
           >
-            ✕
+            <Icon name="close" />
           </button>
         </div>
 
-        {item.description && <p className="mt-1 text-sm text-slate-600">{item.description}</p>}
+        {item.description && <p className="mt-1 text-base text-stone-600">{item.description}</p>}
 
         {!item.available && (
-          <p className="mt-3 rounded-md bg-slate-100 px-3 py-2 text-sm text-slate-600">
+          <p className="mt-3 rounded-md bg-stone-100 px-3 py-2 text-sm text-stone-600">
             Sold out right now. Please choose something else.
           </p>
         )}
@@ -125,16 +128,17 @@ export function ItemSheet({
         )}
 
         {item.sizes.length > 1 && (
-          <section className="mt-4">
-            <h3 className="text-sm font-semibold text-slate-900">Size</h3>
-            <div className="mt-2 space-y-1">
+          <section className="mt-6">
+            <h3 className="text-base font-semibold text-stone-900">Size</h3>
+            <div className="mt-2 space-y-2">
               {item.sizes.map((entry) => (
                 <label
                   key={entry.id}
-                  className="flex cursor-pointer items-center justify-between rounded-md border border-slate-200 px-3 py-2 text-sm"
+                  className="flex min-h-12 cursor-pointer items-center justify-between rounded-xl border border-stone-200 px-4 py-2 text-base transition has-checked:border-brand-600 has-checked:bg-brand-50"
                 >
-                  <span className="flex items-center gap-2">
+                  <span className="flex items-center gap-3">
                     <input
+                      className="h-5 w-5 shrink-0"
                       type="radio"
                       name="item-size"
                       checked={entry.id === size?.id}
@@ -142,7 +146,7 @@ export function ItemSheet({
                     />
                     {entry.name}
                   </span>
-                  <span className="text-slate-700">{formatMoney(entry.priceMinor, currency)}</span>
+                  <span className="text-stone-700 tabular-nums">{formatMoney(entry.priceMinor, currency)}</span>
                 </label>
               ))}
             </div>
@@ -150,26 +154,31 @@ export function ItemSheet({
         )}
 
         {item.optionGroups.map((group) => (
-          <section key={group.id} className="mt-4">
+          <section key={group.id} className="mt-6">
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className="text-sm font-semibold text-slate-900">{group.name}</h3>
-              <span className="text-xs text-slate-500">{ruleLabel(group)}</span>
+              <h3 className="text-base font-semibold text-stone-900">{group.name}</h3>
+              <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-600">{ruleLabel(group)}</span>
             </div>
-            <div className="mt-2 space-y-1">
+            <div className="mt-2 space-y-2">
               {group.options.map((option) => {
                 const picked = (chosen[group.id] ?? []).includes(option.id);
-                const atMax = (chosen[group.id] ?? []).length >= group.maxSelect && !picked;
-                const disabled = !option.available || atMax;
+                // A single choice switches to the new option, so only longer lists fill up.
+                const atMax =
+                  group.maxSelect > 1 && (chosen[group.id] ?? []).length >= group.maxSelect;
+                // A picked option stays clickable, or one that just sold out could not be removed.
+                const disabled = !picked && (!option.available || atMax);
                 return (
                   <label
                     key={option.id}
-                    className={`flex items-center justify-between rounded-md border px-3 py-2 text-sm ${
-                      disabled ? 'border-slate-100 text-slate-400' : 'border-slate-200 text-slate-800'
+                    className={`flex min-h-12 items-center justify-between rounded-xl border px-4 py-2 text-base transition has-checked:border-brand-600 has-checked:bg-brand-50 ${
+                      disabled ? 'border-stone-100 text-stone-400' : 'cursor-pointer border-stone-200 text-stone-800'
                     }`}
                   >
-                    <span className="flex items-center gap-2">
+                    <span className="flex items-center gap-3">
                       <input
-                        type={group.maxSelect === 1 ? 'radio' : 'checkbox'}
+                        className="h-5 w-5 shrink-0"
+                        // A radio cannot be cleared, so it is only used when one choice is required.
+                        type={group.maxSelect === 1 && group.minSelect === 1 ? 'radio' : 'checkbox'}
                         name={`option-${group.id}`}
                         checked={picked}
                         disabled={disabled}
@@ -188,13 +197,13 @@ export function ItemSheet({
           </section>
         ))}
 
-        <section className="mt-4">
-          <label className="text-sm font-semibold text-slate-900" htmlFor="line-note">
+        <section className="mt-6">
+          <label className="text-base font-semibold text-stone-900" htmlFor="line-note">
             Note
           </label>
           <input
             id="line-note"
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+            className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 text-base"
             maxLength={200}
             placeholder="Less sugar, extra hot…"
             value={note}
@@ -202,62 +211,70 @@ export function ItemSheet({
           />
         </section>
 
-        <div className="mt-4 flex items-center justify-between">
-          <span className="text-sm font-semibold text-slate-900">Quantity</span>
+        <div className="mt-6 flex items-center justify-between">
+          <span className="text-base font-semibold text-stone-900">Quantity</span>
           <div className="flex items-center gap-3">
             <button
               type="button"
               aria-label="Fewer"
-              className="h-9 w-9 rounded-full border border-slate-300 text-lg"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
               disabled={quantity <= 1}
               onClick={() => setQuantity((value) => Math.max(1, value - 1))}
             >
-              −
+              <Icon name="minus" />
             </button>
-            <span className="w-6 text-center text-sm">{quantity}</span>
+            <span className="w-8 text-center text-lg font-semibold tabular-nums">{quantity}</span>
             <button
               type="button"
               aria-label="More"
-              className="h-9 w-9 rounded-full border border-slate-300 text-lg"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
               disabled={quantity >= 20}
               onClick={() => setQuantity((value) => Math.min(20, value + 1))}
             >
-              +
+              <Icon name="plus" />
             </button>
           </div>
         </div>
 
         {brokenGroup && (
-          <p className="mt-3 text-xs text-amber-700">
+          <p className="mt-3 text-sm font-medium text-amber-800">
             {brokenGroup.name}: {ruleLabel(brokenGroup)}.
           </p>
         )}
 
-        <Button
-          className="mt-4 w-full py-3"
-          disabled={!canAdd}
-          onClick={() => {
-            if (!size) return;
-            const line = {
-              itemId: item.id,
-              sizeId: size.id,
-              quantity,
-              optionIds: chosenOptions.map((entry) => entry.option.id),
-              note: note.trim(),
-              itemName: item.name,
-              sizeName: size.name,
-              optionNames: chosenOptions.map((entry) => entry.option.name),
-              unitPriceMinor,
-            };
-            if (editLine) updateLine(editLine.key, line);
-            else addLine(line);
-            onClose();
-          }}
-        >
-          {item.available
-            ? `${editLine ? 'Update cart' : 'Add to cart'}, ${formatMoney(totalMinor, currency)}`
-            : 'Sold out'}
-        </Button>
+        {soldOutOption && (
+          <p className="mt-3 text-sm font-medium text-amber-800">
+            {soldOutOption.name} just sold out. Please choose something else.
+          </p>
+        )}
+
+        <div className="sticky bottom-0 -mx-4 mt-5 border-t border-stone-100 bg-white px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <Button
+            className="min-h-14 w-full rounded-xl text-base!"
+            disabled={!canAdd}
+            onClick={() => {
+              if (!size) return;
+              const line = {
+                itemId: item.id,
+                sizeId: size.id,
+                quantity,
+                optionIds: chosenOptions.map((entry) => entry.option.id),
+                note: note.trim(),
+                itemName: item.name,
+                sizeName: size.name,
+                optionNames: chosenOptions.map((entry) => entry.option.name),
+                unitPriceMinor,
+              };
+              if (editLine) updateLine(editLine.key, line);
+              else addLine(line);
+              onClose();
+            }}
+          >
+            {item.available
+              ? `${editLine ? 'Update cart' : 'Add to cart'}, ${formatMoney(totalMinor, currency)}`
+              : 'Sold out'}
+          </Button>
+        </div>
       </div>
     </div>
   );
