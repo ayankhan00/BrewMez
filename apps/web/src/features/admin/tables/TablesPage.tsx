@@ -121,7 +121,7 @@ export function TablesPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Tables</h1>
+        <h1 className="page-title">Tables</h1>
         <Button variant="secondary" onClick={printAll} disabled={tables.data.length === 0}>
           Print all
         </Button>
@@ -155,12 +155,12 @@ export function TablesPage() {
       {tables.data.length === 0 ? (
         <EmptyState>No tables yet. Add the first one above.</EmptyState>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {tables.data.map((table) => (
-            <div key={table.id} className="rounded-xl border border-stone-200 bg-white p-4 shadow-card">
+            <div key={table.id} className="min-w-0 rounded-xl border border-stone-200 bg-white p-4 shadow-card">
               {renaming?.id === table.id ? (
                 <form
-                  className="flex items-end gap-2"
+                  className="flex flex-wrap items-end gap-2"
                   onSubmit={(event) => {
                     event.preventDefault();
                     if (renaming.value.trim()) {
@@ -188,24 +188,24 @@ export function TablesPage() {
                 </div>
               )}
 
-              <p className="mt-2 truncate text-xs text-stone-500" title={table.qrUrl}>
+              <p className="mt-2 truncate text-xs text-stone-600" title={table.qrUrl}>
                 {table.qrUrl}
               </p>
 
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => downloadQr(table)}>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button variant="secondary" className="px-2 py-2 text-xs" onClick={() => downloadQr(table)}>
                   Download QR
                 </Button>
                 <Button
                   variant="secondary"
-                  className="px-2 py-1 text-xs"
+                  className="px-2 py-2 text-xs"
                   onClick={() => setRenaming({ id: table.id, value: table.label })}
                 >
                   Rename
                 </Button>
                 <Button
                   variant="secondary"
-                  className="px-2 py-1 text-xs"
+                  className="px-2 py-2 text-xs"
                   onClick={() => setRotateTarget(table)}
                 >
                   Rotate QR

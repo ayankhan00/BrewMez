@@ -1,3 +1,4 @@
+import { ScreenNav } from '../../components/ScreenNav';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
@@ -78,13 +79,14 @@ export function StaffLayout() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-white px-4 py-2">
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-2 text-lg font-bold tracking-tight text-stone-900">
-            <Icon name="cup" className="h-6 w-6 text-brand-700" />
-            {brand.name}</span>
-          <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-700 capitalize">{user.role}</span>
-          <span className="inline-flex items-center gap-1 text-xs text-stone-600">
+      <header className="flex items-center justify-between gap-2 bg-brand-900 px-4 py-4 lg:px-8">
+        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+          <span className="flex min-w-0 items-center gap-2 font-display text-xl font-semibold tracking-tight text-white">
+            <Icon name="cup" className="h-6 w-6 text-apricot" />
+            <span className="truncate">{brand.name}</span>
+          </span>
+          <span className="hidden rounded-full bg-white/10 px-2 py-2 text-xs font-medium text-brand-100 capitalize sm:block">{user.role}</span>
+          <span className="inline-flex items-center gap-2 text-xs text-brand-100">
             <span
               aria-hidden
               className={`h-2 w-2 rounded-full ${events.unstable ? 'bg-amber-500' : 'bg-green-500'}`}
@@ -96,7 +98,8 @@ export function StaffLayout() {
           <Button
             variant="secondary"
             aria-pressed={soundOn}
-            className="min-h-14"
+            className="max-sm:size-12 max-sm:px-0"
+            title={soundOn ? 'Turn off order alerts' : 'Enable sound for new orders'}
             onClick={() => {
               if (soundOn) {
                 lockSound();
@@ -109,23 +112,24 @@ export function StaffLayout() {
             }}
           >
             <Icon name={soundOn ? 'sound' : 'mute'} />
-            {soundOn ? 'Sound on' : 'Sound off'}
+            <span className="max-sm:sr-only">{soundOn ? 'Sound on' : 'Sound off'}</span>
           </Button>
           <Button
             variant="secondary"
-            className="min-h-14"
+            className="max-sm:size-12 max-sm:px-0"
+            title="Log out"
             onClick={() => logout.mutate()}
             disabled={logout.isPending}
           >
             <Icon name="logout" />
-            Log out
+            <span className="max-sm:sr-only">Log out</span>
           </Button>
         </div>
       </header>
 
-      <nav
+      <ScreenNav
         aria-label="Staff screens"
-        className="no-scrollbar sticky top-0 z-20 flex gap-2 overflow-x-auto border-b border-stone-200 bg-white px-4 py-2"
+        className="no-scrollbar sticky top-0 z-20 flex gap-2 overflow-x-auto border-b border-stone-200 bg-white px-4 py-2 lg:px-8"
       >
         {isFloorRole && (
           <>
@@ -137,12 +141,12 @@ export function StaffLayout() {
         {user.role !== 'kitchen' && <StaffNav to="/staff/bar" label="Bar" />}
         {user.role !== 'bar' && <StaffNav to="/staff/kitchen" label="Kitchen" />}
         <StaffNav to="/staff/availability" label="Sold out" />
-      </nav>
+      </ScreenNav>
 
       {!soundOn && (
         <button
           type="button"
-          className="flex min-h-12 items-center gap-2 bg-amber-100 px-4 text-left text-sm font-medium text-amber-900 hover:bg-amber-200"
+          className="flex min-h-12 items-center gap-2 bg-[#f9ebd2] px-4 lg:px-8 text-left text-sm font-medium text-amber-900 hover:bg-amber-200"
           onClick={() => {
             unlockSound();
             playChime();
@@ -159,7 +163,7 @@ export function StaffLayout() {
         </div>
       )}
 
-      <main className="flex-1 p-4">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 lg:p-8">
         <Outlet />
       </main>
       {wakeLock && <span className="sr-only">Screen is kept awake</span>}
@@ -172,7 +176,7 @@ function StaffNav({ to, label }: { to: string; label: string }) {
     <NavLink
       to={to}
       className={({ isActive }) =>
-        `inline-flex min-h-14 shrink-0 items-center rounded-xl px-5 text-base font-semibold transition ${
+        `inline-flex min-h-14 shrink-0 items-center rounded-xl px-4 text-base font-semibold transition ${
           isActive ? 'bg-brand-700 text-white' : 'text-stone-700 hover:bg-stone-100'
         }`
       }

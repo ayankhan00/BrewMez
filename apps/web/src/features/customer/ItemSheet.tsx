@@ -1,3 +1,4 @@
+import { MenuArt } from '../../components/MenuArt';
 import type { CustomerItem, CustomerOptionGroup } from '@brewmez/shared';
 import { formatMoney } from '@brewmez/shared';
 import { useMemo, useState } from 'react';
@@ -99,30 +100,31 @@ export function ItemSheet({
         role="dialog"
         aria-modal="true"
         aria-label={item.name}
-        className="mx-auto max-h-[92dvh] w-full max-w-2xl animate-sheet overflow-y-auto rounded-t-3xl bg-white px-4 pt-5"
+        className="mx-auto max-h-[92dvh] w-full max-w-2xl animate-sheet overflow-y-auto rounded-t-3xl bg-white px-4 pt-6"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3">
-          <h2 className="text-2xl font-bold tracking-tight text-stone-900">{item.name}</h2>
+        <div className="flex items-start justify-between gap-2">
+          <MenuArt name={item.name} imageUrl={item.imageUrl} />
+          <h2 className="flex-1 self-center font-display text-2xl font-semibold text-brand-900">{item.name}</h2>
           <button
             type="button"
             aria-label="Close"
-            className="-mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200"
+            className="-mt-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200"
             onClick={onClose}
           >
             <Icon name="close" />
           </button>
         </div>
 
-        {item.description && <p className="mt-1 text-base text-stone-600">{item.description}</p>}
+        {item.description && <p className="mt-2 text-base text-stone-600">{item.description}</p>}
 
         {!item.available && (
-          <p className="mt-3 rounded-md bg-stone-100 px-3 py-2 text-sm text-stone-600">
+          <p className="mt-4 rounded-md bg-stone-100 px-4 py-2 text-sm text-stone-600">
             Sold out right now. Please choose something else.
           </p>
         )}
         {item.available && !orderingOpen && (
-          <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          <p className="mt-4 rounded-md bg-amber-50 px-4 py-2 text-sm text-amber-800">
             Ordering is paused right now, please ask staff.
           </p>
         )}
@@ -136,7 +138,7 @@ export function ItemSheet({
                   key={entry.id}
                   className="flex min-h-12 cursor-pointer items-center justify-between rounded-xl border border-stone-200 px-4 py-2 text-base transition has-checked:border-brand-600 has-checked:bg-brand-50"
                 >
-                  <span className="flex items-center gap-3">
+                  <span className="flex items-center gap-2">
                     <input
                       className="h-5 w-5 shrink-0"
                       type="radio"
@@ -157,7 +159,7 @@ export function ItemSheet({
           <section key={group.id} className="mt-6">
             <div className="flex items-baseline justify-between gap-2">
               <h3 className="text-base font-semibold text-stone-900">{group.name}</h3>
-              <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-600">{ruleLabel(group)}</span>
+              <span className="rounded-full bg-stone-100 px-2 py-2 text-xs font-medium text-stone-600">{ruleLabel(group)}</span>
             </div>
             <div className="mt-2 space-y-2">
               {group.options.map((option) => {
@@ -174,7 +176,7 @@ export function ItemSheet({
                       disabled ? 'border-stone-100 text-stone-400' : 'cursor-pointer border-stone-200 text-stone-800'
                     }`}
                   >
-                    <span className="flex items-center gap-3">
+                    <span className="flex items-center gap-2">
                       <input
                         className="h-5 w-5 shrink-0"
                         // A radio cannot be cleared, so it is only used when one choice is required.
@@ -213,11 +215,11 @@ export function ItemSheet({
 
         <div className="mt-6 flex items-center justify-between">
           <span className="text-base font-semibold text-stone-900">Quantity</span>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               aria-label="Fewer"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
               disabled={quantity <= 1}
               onClick={() => setQuantity((value) => Math.max(1, value - 1))}
             >
@@ -227,7 +229,7 @@ export function ItemSheet({
             <button
               type="button"
               aria-label="More"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
               disabled={quantity >= 20}
               onClick={() => setQuantity((value) => Math.min(20, value + 1))}
             >
@@ -237,18 +239,18 @@ export function ItemSheet({
         </div>
 
         {brokenGroup && (
-          <p className="mt-3 text-sm font-medium text-amber-800">
+          <p className="mt-4 text-sm font-medium text-amber-800">
             {brokenGroup.name}: {ruleLabel(brokenGroup)}.
           </p>
         )}
 
         {soldOutOption && (
-          <p className="mt-3 text-sm font-medium text-amber-800">
+          <p className="mt-4 text-sm font-medium text-amber-800">
             {soldOutOption.name} just sold out. Please choose something else.
           </p>
         )}
 
-        <div className="sticky bottom-0 -mx-4 mt-5 border-t border-stone-100 bg-white px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="sticky bottom-0 -mx-4 mt-6 border-t border-stone-100 bg-white px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Button
             className="min-h-14 w-full rounded-xl text-base!"
             disabled={!canAdd}

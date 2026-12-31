@@ -56,16 +56,16 @@ export function BillPage() {
   const prefs = [...new Set(data.orders.map((order) => order.paymentPref))];
 
   return (
-    <main className="mx-auto min-h-full w-full max-w-2xl bg-white pb-8">
+    <main className="receipt mx-auto min-h-full w-full max-w-2xl bg-white shadow-card pb-8">
       {!online && <OfflineBanner />}
       {unstable && <UnstableBanner />}
-      <header className="border-b border-stone-200 px-4 py-3">
-        <Link to="/orders" className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
+      <header className="border-b border-stone-200 px-4 py-2">
+        <Link to="/orders" className="-ml-2 inline-flex min-h-12 items-center gap-2 rounded-lg px-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
           <Icon name="back" />
           Back to orders
         </Link>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-stone-900">Your bill</h1>
-        <p className="text-xs text-stone-500">Table {session.tableLabel}</p>
+        <h1 className="mt-2 page-title">Your bill</h1>
+        <p className="text-xs text-stone-600">Table {session.tableLabel}</p>
       </header>
 
       {data.orders.length === 0 ? (
@@ -86,7 +86,7 @@ export function BillPage() {
                 <ul className="mt-2 divide-y divide-stone-100">
                   {order.items.map((line) => (
                     <li key={line.id} className="py-2">
-                      <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start justify-between gap-2">
                         <div>
                           <p
                             className={
@@ -97,12 +97,12 @@ export function BillPage() {
                           >
                             {line.quantity}× {line.itemName}
                           </p>
-                          <p className="text-xs text-stone-500">
+                          <p className="text-xs text-stone-600">
                             {line.sizeName}
                             {line.options.length > 0 &&
                               ` · ${line.options.map((entry) => entry.name).join(', ')}`}
                           </p>
-                          {line.note && <p className="text-xs text-stone-500">{line.note}</p>}
+                          {line.note && <p className="text-xs text-stone-600">{line.note}</p>}
                         </div>
                         <span className="shrink-0 text-sm text-stone-700">
                           {formatMoney(line.lineTotalMinor, data.currency)}
@@ -115,21 +115,21 @@ export function BillPage() {
             ))}
           </ul>
 
-          <div className="mt-4 flex items-center justify-between border-t border-stone-200 pt-3">
+          <div className="mt-4 flex items-center justify-between border-t border-stone-200 pt-4">
             <span className="text-sm text-stone-600">Subtotal</span>
             <span className="text-2xl font-bold text-stone-900 tabular-nums">
               {formatMoney(data.totalMinor, data.currency)}
             </span>
           </div>
-          <p className="mt-2 text-xs text-stone-500">{taxNote(data.taxRules)}</p>
-          <div className="mt-3 space-y-1">
+          <p className="mt-2 text-xs text-stone-600">{taxNote(data.taxRules)}</p>
+          <div className="mt-4 space-y-2">
             {prefs.map((pref) => (
               <Alert key={pref} tone="info">
                 {PAY_TEXT[pref]}
               </Alert>
             ))}
           </div>
-          <p className="mt-3 text-xs text-stone-500">{NOT_A_TAX_INVOICE}</p>
+          <p className="mt-4 text-xs text-stone-600">{NOT_A_TAX_INVOICE}</p>
         </section>
       )}
 

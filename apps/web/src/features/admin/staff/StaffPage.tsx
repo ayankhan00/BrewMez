@@ -83,7 +83,7 @@ export function StaffPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Staff</h1>
+        <h1 className="page-title">Staff</h1>
         <Button onClick={() => setAddOpen(true)}>Add staff</Button>
       </div>
 
@@ -97,16 +97,16 @@ export function StaffPage() {
       {users.data.length === 0 ? (
         <EmptyState>No staff accounts yet.</EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
+        <div className="staff-directory overflow-x-auto rounded-lg border border-stone-200 bg-white">
           <table className="w-full text-left text-sm">
-            <thead className="bg-stone-50 text-xs tracking-wide text-stone-500 uppercase">
+            <thead className="bg-stone-50 text-xs tracking-wide text-stone-600 uppercase">
               <tr>
-                <th className="px-3 py-2">Name</th>
-                <th className="px-3 py-2">Email</th>
-                <th className="px-3 py-2">Role</th>
-                <th className="px-3 py-2">Active</th>
-                <th className="px-3 py-2">Last login</th>
-                <th className="px-3 py-2" />
+                <th className="px-4 py-2">Name</th>
+                <th className="px-4 py-2">Email</th>
+                <th className="px-4 py-2">Role</th>
+                <th className="px-4 py-2">Active</th>
+                <th className="px-4 py-2">Last login</th>
+                <th className="px-4 py-2" />
               </tr>
             </thead>
             <tbody>
@@ -116,17 +116,17 @@ export function StaffPage() {
                 const self = me.data?.user.id === user.id;
                 return (
                   <tr key={user.id} className="border-t border-stone-100">
-                    <td className="px-3 py-2 font-medium text-stone-900">
+                    <td className="px-4 py-2 font-medium text-stone-900">
                       {user.name}
                       {user.mustChangePassword && (
                         <span className="ml-2 text-xs text-amber-700">must change password</span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-stone-600">{user.email}</td>
-                    <td className="px-3 py-2">
+                    <td className="px-4 py-2 text-stone-600">{user.email}</td>
+                    <td className="px-4 py-2">
                       <select
                         aria-label={`Role for ${user.name}`}
-                        className="rounded-md border border-stone-300 px-2 py-1 text-sm disabled:bg-stone-100"
+                        className="min-h-12 rounded-md border border-stone-300 px-2 py-2 text-sm disabled:bg-stone-100"
                         value={user.role}
                         disabled={locked || self || updateStaff.isPending}
                         onChange={(event) =>
@@ -142,7 +142,8 @@ export function StaffPage() {
                         )}
                       </select>
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-4 py-2">
+                      <span className="mr-2 sm:hidden">Active</span>
                       <Toggle
                         checked={user.active}
                         label=""
@@ -152,14 +153,14 @@ export function StaffPage() {
                         }
                       />
                     </td>
-                    <td className="px-3 py-2 text-stone-600">
-                      {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : 'Never'}
+                    <td className="px-4 py-2 text-stone-600">
+                      <span className="sm:hidden">Last login: </span>{user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : 'Never'}
                     </td>
-                    <td className="px-3 py-2">
-                      <div className="flex flex-wrap justify-end gap-1">
+                    <td className="px-4 py-2">
+                      <div className="flex flex-wrap justify-end gap-2">
                         <Button
                           variant="secondary"
-                          className="px-2 py-1 text-xs"
+                          className="px-2 py-2 text-xs"
                           disabled={!isOwner}
                           onClick={() => setResetTarget(user)}
                         >
@@ -167,7 +168,7 @@ export function StaffPage() {
                         </Button>
                         <Button
                           variant="secondary"
-                          className="px-2 py-1 text-xs"
+                          className="px-2 py-2 text-xs"
                           disabled={!isOwner}
                           onClick={() => revokeSessions.mutate(user.id)}
                         >
@@ -201,7 +202,7 @@ export function StaffPage() {
           </>
         }
       >
-        <div className="space-y-3">
+        <div className="space-y-4">
           <Input
             label="Email"
             type="email"
@@ -226,7 +227,7 @@ export function StaffPage() {
               </option>
             ))}
           </Select>
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-stone-600">
             The temporary password appears once after saving. Share it with them privately.
           </p>
         </div>
@@ -278,7 +279,7 @@ export function StaffPage() {
           <p>
             Password for <strong>{passwordInfo?.name}</strong>. It is shown only once.
           </p>
-          <code className="block rounded-md bg-stone-100 px-3 py-2 font-mono text-base break-all">
+          <code className="block rounded-md bg-stone-100 px-4 py-2 font-mono text-base break-all">
             {passwordInfo?.password}
           </code>
         </div>

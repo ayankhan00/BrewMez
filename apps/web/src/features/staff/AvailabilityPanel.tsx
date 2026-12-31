@@ -49,7 +49,7 @@ export function AvailabilityPanel() {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {!online && <Alert tone="warning">You are offline. Switching is disabled.</Alert>}
       {Boolean(actionError) && <Alert tone="error">{errorMessage(actionError)}</Alert>}
       <input
@@ -57,7 +57,7 @@ export function AvailabilityPanel() {
         value={q}
         onChange={(event) => setQ(event.target.value)}
         placeholder="Search items and options"
-        className="min-h-14 w-full rounded-md border border-stone-300 px-3 text-sm"
+        className="min-h-14 w-full rounded-md border border-stone-300 px-4 text-sm"
       />
 
       {availability.isPending && <Loading label="Loading the menu" />}
@@ -66,12 +66,12 @@ export function AvailabilityPanel() {
       {[...byCategory].map(([category, items]) => (
         <section key={category}>
           <h3 className="text-sm font-semibold text-stone-900">{category}</h3>
-          <ul className="mt-1 divide-y divide-stone-100">
+          <ul className="mt-2 divide-y divide-stone-100">
             {items.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-3 py-2">
+              <li key={item.id} className="flex items-center justify-between gap-2 py-2">
                 <span className="text-sm text-stone-800">
                   {item.name}
-                  {!item.active && <span className="ml-2 text-xs text-stone-500">Retired</span>}
+                  {!item.active && <span className="ml-2 text-xs text-stone-600">Retired</span>}
                 </span>
                 <Toggle
                   checked={item.available}
@@ -88,12 +88,12 @@ export function AvailabilityPanel() {
       {[...byGroup].map(([group, options]) => (
         <section key={group}>
           <h3 className="text-sm font-semibold text-stone-900">{group}</h3>
-          <ul className="mt-1 divide-y divide-stone-100">
+          <ul className="mt-2 divide-y divide-stone-100">
             {options.map((option) => (
-              <li key={option.id} className="flex items-center justify-between gap-3 py-2">
+              <li key={option.id} className="flex items-center justify-between gap-2 py-2">
                 <span className="text-sm text-stone-800">
                   {option.name}
-                  {!option.active && <span className="ml-2 text-xs text-stone-500">Retired</span>}
+                  {!option.active && <span className="ml-2 text-xs text-stone-600">Retired</span>}
                 </span>
                 <Toggle
                   checked={option.available}
@@ -110,7 +110,7 @@ export function AvailabilityPanel() {
       ))}
 
       {(byCategory.size === 0 && byGroup.size === 0 && availability.isSuccess) && (
-        <p className="text-sm text-stone-500">Nothing matches that search.</p>
+        <p className="text-sm text-stone-600">Nothing matches that search.</p>
       )}
     </div>
   );
@@ -119,7 +119,7 @@ export function AvailabilityPanel() {
 export function AvailabilityDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <Dialog open={open} title="Sold out" onClose={onClose}>
-      <div className="max-h-[65vh] overflow-y-auto pr-1">
+      <div className="max-h-[65vh] overflow-y-auto pr-2">
         <AvailabilityPanel />
       </div>
     </Dialog>
@@ -128,8 +128,8 @@ export function AvailabilityDrawer({ open, onClose }: { open: boolean; onClose: 
 
 export function AvailabilityPage() {
   return (
-    <div className="space-y-3">
-      <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Sold out</h1>
+    <div className="mx-auto max-w-3xl space-y-4">
+      <h1 className="page-title">Sold out</h1>
       <p className="text-sm text-stone-600">
         Switch an item or option off and it shows as Sold out on customer menus right away.
       </p>

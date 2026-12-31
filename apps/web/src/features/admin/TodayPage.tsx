@@ -22,10 +22,10 @@ export function TodayPage() {
   const data = report.data;
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Today</h1>
-          <p className="text-xs text-stone-500">
+          <h1 className="page-title">Today</h1>
+          <p className="text-xs text-stone-600">
             Business date {data.businessDate}. Refreshes every minute.
           </p>
         </div>
@@ -37,7 +37,7 @@ export function TodayPage() {
         </div>
       </header>
 
-      <section className="grid gap-3 sm:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-3">
         <Card label="Paid" value={formatMoney(data.paidMinor, data.currency)} hint="Includes tax" />
         <Card label="Orders" value={String(data.ordersCount)} hint="Accepted and completed" />
         <Card
@@ -56,7 +56,7 @@ export function TodayPage() {
           <Row label="Tax collected" value={formatMoney(data.taxCollectedMinor, data.currency)} />
           <Row label="Net paid" value={formatMoney(data.netPaidMinor, data.currency)} />
         </dl>
-        <p className="mt-2 text-xs text-stone-500">
+        <p className="mt-2 text-xs text-stone-600">
           Net paid plus unpaid closes of {data.unpaidCloses.count} should explain billed, once voids
           are allowed for.
         </p>
@@ -65,11 +65,11 @@ export function TodayPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Section title="Top items">
           {data.topItems.length === 0 ? (
-            <p className="text-sm text-stone-500">Nothing sold yet.</p>
+            <p className="text-sm text-stone-600">Nothing sold yet.</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-stone-500">
+                <tr className="text-left text-xs text-stone-600">
                   <th className="pb-2">Item</th>
                   <th className="pb-2 text-right">Qty</th>
                   <th className="pb-2 text-right">Revenue</th>
@@ -92,18 +92,18 @@ export function TodayPage() {
 
         <Section title="By payment method">
           {data.byMethod.length === 0 ? (
-            <p className="text-sm text-stone-500">No payments yet.</p>
+            <p className="text-sm text-stone-600">No payments yet.</p>
           ) : (
             <ul className="divide-y divide-stone-100 text-sm">
               {data.byMethod.map((entry) => (
                 <li key={entry.method} className="flex items-center justify-between py-2">
                   <span>
                     {METHOD_LABEL[entry.method]}{' '}
-                    <span className="text-xs text-stone-500">({entry.count})</span>
+                    <span className="text-xs text-stone-600">({entry.count})</span>
                   </span>
                   <span>
                     {formatMoney(entry.amountMinor, data.currency)}
-                    <span className="ml-2 text-xs text-stone-500">
+                    <span className="ml-2 text-xs text-stone-600">
                       tax {formatMoney(entry.taxMinor, data.currency)}
                     </span>
                   </span>
@@ -119,10 +119,10 @@ export function TodayPage() {
 
 function Card({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-card">
-      <p className="text-sm font-medium text-stone-600">{label}</p>
-      <p className="mt-2 text-3xl font-bold tracking-tight text-stone-900 tabular-nums">{value}</p>
-      <p className="mt-1 text-xs text-stone-500">{hint}</p>
+    <div className="metric rounded-2xl border p-6 shadow-card">
+      <p className="text-sm font-medium">{label}</p>
+      <p className="mt-2 text-3xl font-bold break-words tracking-tight tabular-nums">{value}</p>
+      <p className="mt-2 text-xs">{hint}</p>
     </div>
   );
 }

@@ -159,14 +159,14 @@ export function FloorPage() {
       {Boolean(actionError) && <Alert tone="error">{errorMessage(actionError)}</Alert>}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Floor</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="page-title">Floor</h1>
           {data.orderingEnabled ? (
-            <span className="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800">
+            <span className="rounded-full bg-green-100 px-2 py-2 text-xs font-medium text-green-800">
               Ordering open
             </span>
           ) : (
-            <span className="rounded-full bg-red-100 px-2 py-1 text-xs font-medium text-red-800">
+            <span className="rounded-full bg-red-100 px-2 py-2 text-xs font-medium text-red-800">
               Ordering paused
             </span>
           )}
@@ -182,7 +182,7 @@ export function FloorPage() {
           </Button>
           <Link
             to="/staff/new-order"
-            className="inline-flex min-h-14 items-center rounded-lg bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800"
+            className="inline-flex min-h-14 items-center rounded-lg bg-brand-700 px-6 text-sm font-semibold text-white transition hover:bg-brand-800"
           >
             New order
           </Link>
@@ -193,7 +193,7 @@ export function FloorPage() {
         {data.pending.length === 0 ? (
           <EmptyState>No orders waiting.</EmptyState>
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-4">
             {data.pending.map((order) => (
               <li
                 key={order.id}
@@ -203,17 +203,17 @@ export function FloorPage() {
                     : 'border-stone-200 bg-white'
                 }`}
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-lg font-bold text-stone-900">
                       Table {order.tableLabel} · {order.shortCode}
                       {order.newDevice && (
-                        <span className="ml-2 rounded bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800">
+                        <span className="ml-2 rounded bg-blue-100 px-2 py-2 text-xs font-medium text-blue-800">
                           New device
                         </span>
                       )}
                     </p>
-                    <p className="text-xs text-stone-500">
+                    <p className="text-xs text-stone-600">
                       {order.minutesWaiting} min waiting · {order.deviceLabel} ·{' '}
                       {order.paymentPref === 'table' ? 'Pay at table' : 'Pay at counter'}
                     </p>
@@ -224,16 +224,16 @@ export function FloorPage() {
                         </li>
                       ))}
                       {order.items.length > 3 && (
-                        <li className="text-stone-500">and {order.items.length - 3} more</li>
+                        <li className="text-stone-600">and {order.items.length - 3} more</li>
                       )}
                     </ul>
-                    {order.note && <p className="mt-1 text-xs text-stone-500">Note: {order.note}</p>}
+                    {order.note && <p className="mt-2 text-xs text-stone-600">Note: {order.note}</p>}
                   </div>
-                  <div className="text-right">
+                  <div className="text-right max-sm:w-full">
                     <p className="text-lg font-bold text-stone-900 tabular-nums">
                       {formatMoney(order.totalMinor, data.currency)}
                     </p>
-                    <div className="mt-2 flex flex-wrap justify-end gap-2">
+                    <div className="mt-2 grid grid-cols-2 gap-2 max-sm:[&>button]:px-2 sm:flex sm:flex-wrap sm:justify-end">
                       <Button
                         variant="success" className="min-h-14"
                         disabled={!online || busy}
@@ -287,7 +287,7 @@ export function FloorPage() {
         {data.tables.length === 0 ? (
           <EmptyState>No tables yet.</EmptyState>
         ) : (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
             {data.tables.map((table) => (
               <li
                 key={table.id}
@@ -303,8 +303,8 @@ export function FloorPage() {
               >
                 {table.state === 'empty' ? (
                   <div className="p-4">
-                    <p className="text-xl font-bold text-stone-500">{table.label}</p>
-                    <p className="text-sm text-stone-500">Empty</p>
+                    <p className="text-xl font-bold text-stone-600">{table.label}</p>
+                    <p className="text-sm text-stone-600">Empty</p>
                   </div>
                 ) : (
                   <Link to={`/staff/tables/${table.id}`} className="block h-full p-4 transition hover:bg-brand-50">
@@ -313,12 +313,12 @@ export function FloorPage() {
                     <p className="mt-2 text-base font-semibold text-stone-900 tabular-nums">
                       {formatMoney(table.runningTotalMinor, data.currency)}
                     </p>
-                    <p className="text-xs text-stone-500">
+                    <p className="text-xs text-stone-600">
                       {table.minutesOpen ?? 0} min open
                       {table.readyCount > 0 ? ` · ${table.readyCount} ready` : ''}
                     </p>
                     {table.stale && (
-                      <p className="mt-1 text-xs font-medium text-amber-800">
+                      <p className="mt-2 text-xs font-medium text-amber-800">
                         Open a long time, check this table
                       </p>
                     )}
@@ -337,7 +337,7 @@ export function FloorPage() {
               <li key={session.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <div>
                   <p className="text-sm font-medium text-stone-900">Table {session.tableLabel}</p>
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-stone-600">
                     {formatMoney(session.totalMinor, data.currency)} · {session.closeReason.replace('_', ' ')}
                   </p>
                 </div>
@@ -435,13 +435,13 @@ export function FloorPage() {
         }
       >
         <p className="text-sm text-stone-600">Choose a reason. The customer sees it.</p>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {REASON_KEYS.map((key) => (
             <button
               key={key}
               type="button"
               onClick={() => setReason(key)}
-              className={`min-h-14 rounded-md border px-3 text-sm ${
+              className={`min-h-14 rounded-md border px-4 text-sm ${
                 reason === key
                   ? 'border-brand-700 bg-brand-700 text-white'
                   : 'border-stone-300 bg-white text-stone-700'
@@ -451,7 +451,7 @@ export function FloorPage() {
             </button>
           ))}
         </div>
-        <label className="mt-3 block text-sm font-medium text-stone-700" htmlFor="reject-note">
+        <label className="mt-4 block text-sm font-medium text-stone-700" htmlFor="reject-note">
           Note (optional)
         </label>
         <textarea
@@ -459,7 +459,7 @@ export function FloorPage() {
           value={note}
           maxLength={200}
           onChange={(event) => setNote(event.target.value)}
-          className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
+          className="mt-2 w-full rounded-md border border-stone-300 px-4 py-2 text-sm"
         />
       </Dialog>
 
@@ -494,7 +494,7 @@ export function FloorPage() {
           Blocking signs this phone out and refuses new orders from it at this branch.
         </p>
         {blocking && (
-          <dl className="mt-3 space-y-1 text-sm text-stone-700">
+          <dl className="mt-4 space-y-2 text-sm text-stone-700">
             <div>
               <dt className="inline font-medium">Device: </dt>
               <dd className="inline">{blocking.deviceLabel}</dd>
@@ -509,14 +509,14 @@ export function FloorPage() {
             </div>
           </dl>
         )}
-        <p className="mt-3 text-sm font-medium text-stone-700">Duration</p>
-        <div className="mt-1 flex flex-wrap gap-2">
+        <p className="mt-4 text-sm font-medium text-stone-700">Duration</p>
+        <div className="mt-2 flex flex-wrap gap-2">
           {([1, 24, 168] as const).map((hours) => (
             <button
               key={hours}
               type="button"
               onClick={() => setBlockDuration(hours)}
-              className={`min-h-14 rounded-md border px-3 text-sm ${
+              className={`min-h-14 rounded-md border px-4 text-sm ${
                 blockDuration === hours
                   ? 'border-brand-700 bg-brand-700 text-white'
                   : 'border-stone-300 bg-white text-stone-700'
@@ -526,7 +526,7 @@ export function FloorPage() {
             </button>
           ))}
         </div>
-        <label className="mt-3 block text-sm font-medium text-stone-700" htmlFor="block-reason">
+        <label className="mt-4 block text-sm font-medium text-stone-700" htmlFor="block-reason">
           Reason (optional)
         </label>
         <textarea
@@ -534,7 +534,7 @@ export function FloorPage() {
           value={blockReason}
           maxLength={200}
           onChange={(event) => setBlockReason(event.target.value)}
-          className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
+          className="mt-2 w-full rounded-md border border-stone-300 px-4 py-2 text-sm"
         />
       </Dialog>
 
@@ -563,21 +563,21 @@ function ViewOrderDialog({
       {order.isPending && <Loading label="Loading the order" />}
       {order.isError && <ErrorState error={order.error} onRetry={() => void order.refetch()} />}
       {order.data && (
-        <div className="space-y-3 text-sm">
+        <div className="space-y-4 text-sm">
           <p className="font-semibold text-stone-900">{order.data.shortCode}</p>
           <ul className="space-y-2">
             {order.data.items.map((line) => (
               <li key={line.id} className="flex justify-between gap-2">
                 <span>
                   {line.quantity}× {line.itemName} ({line.sizeName}){line.options.length > 0 && ` · ${line.options.map((option) => option.name).join(', ')}`}
-                  {line.note && <span className="block text-xs text-stone-500">{line.note}</span>}
+                  {line.note && <span className="block text-xs text-stone-600">{line.note}</span>}
                 </span>
                 <span>{formatMoney(line.lineTotalMinor, currency)}</span>
               </li>
             ))}
           </ul>
           {order.data.note && <p className="text-stone-600">Note: {order.data.note}</p>}
-          <p className="text-stone-500">
+          <p className="text-stone-600">
             {order.data.paymentPref === 'table' ? 'Pay at table' : 'Pay at counter'}
           </p>
         </div>

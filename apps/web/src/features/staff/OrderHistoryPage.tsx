@@ -66,6 +66,7 @@ export function OrderHistoryPage({ mode }: { mode: 'staff' | 'admin' }) {
   return (
     <div className="space-y-4">
       <Section
+        pageHeading
         title="Order history"
         description="Today by default. Search by code or table, then narrow by date and status."
         actions={
@@ -74,7 +75,7 @@ export function OrderHistoryPage({ mode }: { mode: 'staff' | 'admin' }) {
           </Button>
         }
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {mode === 'admin' ? (
             <>
               <Input
@@ -141,28 +142,28 @@ export function OrderHistoryPage({ mode }: { mode: 'staff' | 'admin' }) {
       ) : history.data.orders.length === 0 ? (
         <EmptyState>No orders match this filter.</EmptyState>
       ) : (
-        <Section title={`${history.data.orders.length} orders`}>
+        <Section title={`${history.data.orders.length} ${history.data.orders.length === 1 ? 'order' : 'orders'}`}>
           <ul className="divide-y divide-stone-100">
             {history.data.orders.map((order) => (
               <li key={order.id}>
                 <Link
                   to={`${detailBase}/${order.id}`}
-                  className="flex flex-wrap items-center justify-between gap-2 py-3"
+                  className="flex flex-wrap items-center justify-between gap-2 py-2"
                 >
                   <div>
                     <p className="text-sm font-medium text-stone-900">
                       {order.shortCode} · Table {order.tableLabel} · {order.deviceLabel}
                     </p>
-                    <p className="text-xs text-stone-500">
+                    <p className="text-xs text-stone-600">
                       {when(order.createdAt)}
                       {order.acceptedByName ? ` · ${order.acceptedByName}` : ''}
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="rounded-full bg-stone-100 px-2 py-1 text-xs text-stone-700">
+                    <span className="rounded-full bg-stone-100 px-2 py-2 text-xs text-stone-700">
                       {STATUS_LABEL[order.status]}
                     </span>
-                    <p className="mt-1 text-sm font-medium text-stone-900">
+                    <p className="mt-2 text-sm font-medium text-stone-900">
                       {formatMoney(order.totalMinor)}
                     </p>
                   </div>
@@ -170,7 +171,7 @@ export function OrderHistoryPage({ mode }: { mode: 'staff' | 'admin' }) {
               </li>
             ))}
           </ul>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-4 flex gap-2">
             {cursor && (
               <Button variant="secondary" onClick={() => setCursor('')}>
                 Newest
@@ -208,8 +209,8 @@ export function OrderDetailPage({ backTo }: { backTo: string }) {
         <Link to={backTo} className="text-sm text-stone-600 underline">
           Back to orders
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">{data.shortCode}</h1>
-        <p className="text-xs text-stone-500">
+        <h1 className="page-title">{data.shortCode}</h1>
+        <p className="text-xs text-stone-600">
           Table {data.tableLabel} · {data.deviceLabel} · {when(data.createdAt)}
         </p>
       </header>
@@ -217,15 +218,15 @@ export function OrderDetailPage({ backTo }: { backTo: string }) {
       <Section title="Status">
         <dl className="grid gap-2 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-stone-500">Order</dt>
+            <dt className="text-stone-600">Order</dt>
             <dd className="font-medium text-stone-900">{STATUS_LABEL[data.status]}</dd>
           </div>
           <div>
-            <dt className="text-stone-500">Accepted by</dt>
+            <dt className="text-stone-600">Accepted by</dt>
             <dd className="text-stone-900">{data.acceptedByName ?? '—'}</dd>
           </div>
           <div>
-            <dt className="text-stone-500">Rejected by</dt>
+            <dt className="text-stone-600">Rejected by</dt>
             <dd className="text-stone-900">{data.rejectedByName ?? '—'}</dd>
           </div>
         </dl>
@@ -234,7 +235,7 @@ export function OrderDetailPage({ backTo }: { backTo: string }) {
       <Section title="Lines">
         <ul className="divide-y divide-stone-100">
           {data.items.map((line) => (
-            <li key={line.id} className="flex items-start justify-between gap-3 py-2">
+            <li key={line.id} className="flex items-start justify-between gap-2 py-2">
               <div>
                 <p
                   className={
@@ -245,12 +246,12 @@ export function OrderDetailPage({ backTo }: { backTo: string }) {
                 >
                   {line.quantity}× {line.itemName}
                 </p>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-stone-600">
                   {line.sizeName}
                   {line.options.length > 0 &&
                     ` · ${line.options.map((entry) => entry.name).join(', ')}`}
                 </p>
-                {line.note && <p className="text-xs text-stone-500">{line.note}</p>}
+                {line.note && <p className="text-xs text-stone-600">{line.note}</p>}
               </div>
               <span className="text-sm text-stone-900">
                 {formatMoney(line.lineTotalMinor)}
@@ -258,7 +259,7 @@ export function OrderDetailPage({ backTo }: { backTo: string }) {
             </li>
           ))}
         </ul>
-        <p className="mt-3 flex justify-between border-t border-stone-200 pt-3 text-sm font-semibold">
+        <p className="mt-4 flex justify-between border-t border-stone-200 pt-4 text-sm font-semibold">
           <span>Total</span>
           <span>{formatMoney(data.totalMinor)}</span>
         </p>

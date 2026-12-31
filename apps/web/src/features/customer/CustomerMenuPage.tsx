@@ -1,3 +1,4 @@
+import { MenuArt } from '../../components/MenuArt';
 import type { CustomerItem, CustomerMenu } from '@brewmez/shared';
 import { formatMoney } from '@brewmez/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -56,7 +57,7 @@ export function CustomerMenuPage() {
         const top = entries.find((entry) => entry.isIntersecting);
         if (top) setActiveCategory(top.target.id.replace('category-', ''));
       },
-      { rootMargin: '-190px 0px -70% 0px' },
+      { rootMargin: `-192px 0px -${Math.max(0, window.innerHeight - 240)}px 0px` },
     );
     document.querySelectorAll('[id^="category-"]').forEach((node) => observer.observe(node));
     return () => observer.disconnect();
@@ -107,38 +108,38 @@ export function CustomerMenuPage() {
     .filter((category) => category.items.length > 0);
 
   return (
-    <main className="mx-auto min-h-full w-full max-w-2xl bg-white pb-32">
+    <main className="mx-auto min-h-full w-full max-w-5xl bg-canvas pb-32">
       {!online && <OfflineBanner />}
       {unstable && <UnstableBanner />}
 
-      <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/95 pt-3 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-stone-200 bg-canvas/95 pt-4 backdrop-blur">
         <div className="flex items-center justify-between gap-2 px-4">
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2">
             {session.brand.logoUrl && (
-              <img src={session.brand.logoUrl} alt="" className="h-11 w-11 rounded-xl object-cover" />
+              <img src={session.brand.logoUrl} alt="" className="h-12 w-12 rounded-xl object-cover" />
             )}
             <div className="min-w-0">
-              <p
-                className="truncate text-lg leading-tight font-bold tracking-tight"
+              <h1
+                className="truncate font-display text-2xl leading-tight font-semibold tracking-tight"
                 style={{ color: session.brand.primaryColor }}
               >
                 {session.brand.name}
-              </p>
+              </h1>
               <p className="truncate text-sm text-stone-600">
-                Table {session.tableLabel} · {session.branchName}
+                Table {session.tableLabel}{session.branchName !== session.brand.name && ' · ' + session.branchName}
               </p>
             </div>
           </div>
-          <Link to="/orders" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-stone-300 px-4 text-sm font-medium text-stone-800 transition hover:bg-stone-100"
+          <Link to="/orders" className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full border border-stone-300 px-4 text-sm font-medium text-stone-800 transition hover:bg-stone-100"
           >
             <Icon name="receipt" className="h-4 w-4" />
             Orders
           </Link>
         </div>
-        <div className="relative mt-3 px-4">
+        <div className="relative mt-4 px-4">
           <Icon
             name="search"
-            className="pointer-events-none absolute top-1/2 left-7 h-5 w-5 -translate-y-1/2 text-stone-500"
+            className="pointer-events-none absolute top-1/2 left-8 h-4 w-4 -translate-y-1/2 text-stone-600"
           />
           <input
             type="search"
@@ -146,11 +147,11 @@ export function CustomerMenuPage() {
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search the menu"
             aria-label="Search the menu"
-            className="min-h-12 w-full rounded-xl border border-stone-200 bg-stone-100 pr-3 pl-11 text-base placeholder:text-stone-500"
+            className="min-h-12 w-full rounded-xl border border-stone-200 bg-white pr-4 pl-12 text-base placeholder:text-stone-600"
           />
         </div>
         <nav
-          className="no-scrollbar relative flex gap-2 overflow-x-auto px-4 py-3"
+          className="no-scrollbar relative flex gap-2 overflow-x-auto px-4 py-2"
           aria-label="Categories"
         >
           {categories.map((category) => {
@@ -161,7 +162,7 @@ export function CustomerMenuPage() {
                 id={`chip-${category.id}`}
                 type="button"
                 aria-current={active ? 'true' : undefined}
-                className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-medium transition ${
+                className={`min-h-12 shrink-0 rounded-full px-4 text-sm font-medium transition ${
                   active
                     ? 'bg-brand-700 text-white'
                     : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -197,47 +198,47 @@ export function CustomerMenuPage() {
             <section
               key={category.id}
               id={`category-${category.id}`}
-              className="scroll-mt-44 pt-6"
+              className="scroll-mt-48 pt-6"
             >
-              <h2 className="text-xl font-bold tracking-tight text-stone-900">
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-brand-900 sm:text-3xl">
                 {category.name}
               </h2>
-              <ul>
+              <ul className="mt-4 grid gap-4 md:grid-cols-2">
                 {category.items.map((item) => (
                   <li key={item.id}>
                     <button
                       type="button"
                       onClick={() => setSheetItem(item)}
-                      className="flex w-full items-center justify-between gap-4 border-b border-stone-100 py-4 text-left transition active:bg-brand-50"
+                      className="flex h-full w-full items-center gap-2 rounded-2xl border border-stone-200 bg-white p-2 text-left shadow-card transition hover:border-brand-300 hover:shadow-md active:bg-brand-50 sm:gap-4 sm:p-4"
                     >
-                      <span className="min-w-0">
-                        <span className="flex items-center gap-2">
+                      <MenuArt name={item.name + ' ' + category.name} imageUrl={item.imageUrl} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-2">
                           <span
-                            className={`text-base font-semibold ${item.available ? 'text-stone-900' : 'text-stone-500'}`}
+                            className={`text-base font-semibold ${item.available ? 'text-stone-900' : 'text-stone-600'}`}
                           >
                             {item.name}
                           </span>
                           {!item.available && (
-                            <span className="shrink-0 rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-stone-700">
+                            <span className="shrink-0 rounded-full bg-stone-200 px-2 py-2 text-xs font-medium text-stone-700">
                               Sold out
                             </span>
                           )}
                         </span>
                         {item.description && (
-                          <span className="mt-0.5 line-clamp-2 block text-sm text-stone-600">
+                          <span className="mt-2 line-clamp-2 block text-sm text-stone-600">
                             {item.description}
                           </span>
                         )}
-                        <span className="mt-1 block text-sm font-medium text-stone-700 tabular-nums">
+                        <span className="mt-2 block text-sm font-bold text-brand-700 tabular-nums">
                           {priceLabel(item, data.currency)}
                         </span>
                       </span>
                       <span
                         aria-hidden
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${
+                        className={`flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white sm:size-12 ${
                           item.available ? '' : 'opacity-30'
                         }`}
-                        style={{ backgroundColor: session.brand.primaryColor }}
                       >
                         <Icon name="plus" />
                       </span>
