@@ -271,7 +271,7 @@ export function FloorPage() {
                       {order.clientDeviceId && (
                         <Button
                           variant="ghost"
-                          className="min-h-14 text-red-700!"
+                          className="min-h-14 text-red-700! dark-action"
                           disabled={!online || busy}
                           onClick={() => {
                             setBlocking(order);

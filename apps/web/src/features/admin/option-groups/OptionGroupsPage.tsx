@@ -75,7 +75,7 @@ export function OptionGroupsPage() {
                   }`}
                 >
                   {group.name}
-                  <span className={`ml-2 text-xs ${group.id === selected?.id ? 'text-stone-300' : 'text-stone-600'}`}>
+                  <span className={`ml-2 text-xs ${group.id === selected?.id ? 'text-white' : 'text-stone-600'}`}>
                     {group.minSelect}–{group.maxSelect}
                   </span>
                 </button>

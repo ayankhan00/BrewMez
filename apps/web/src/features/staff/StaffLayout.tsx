@@ -148,7 +148,7 @@ export function StaffLayout() {
       {!soundOn && (
         <button
           type="button"
-          className="flex min-h-12 items-center gap-2 bg-[#f9ebd2] px-4 lg:px-8 text-left text-sm font-medium text-amber-900 hover:bg-amber-200"
+          className="flex min-h-12 items-center gap-2 bg-amber-100 px-4 lg:px-8 text-left text-sm font-medium text-amber-900 hover:bg-amber-200"
           onClick={() => {
             unlockSound();
             playChime();
