@@ -109,6 +109,105 @@
   }
 }
 
+[data-theme="forest"] {
+  --color-canvas: #f7f5ed;
+  --color-brand-50: #eff7f1;
+  --color-brand-100: #daeee1;
+  --color-brand-200: #b6dcc9;
+  --color-brand-300: #87bda5;
+  --color-brand-600: #237158;
+  --color-brand-700: #13533f;
+  --color-brand-800: #103f33;
+  --color-brand-900: #0d342b;
+  --color-apricot: #ffce8e;
+}
+[data-theme="espresso"] {
+  --color-canvas: #faf3e9;
+  --color-brand-50: #faf1eb;
+  --color-brand-100: #f5e3d2;
+  --color-brand-200: #e9c7ae;
+  --color-brand-300: #d5a37e;
+  --color-brand-600: #955338;
+  --color-brand-700: #78412d;
+  --color-brand-800: #5d3327;
+  --color-brand-900: #40251e;
+  --color-apricot: #ffbf87;
+}
+[data-theme="coast"] {
+  --color-canvas: #f1f6fa;
+  --color-brand-50: #eef7fc;
+  --color-brand-100: #d9edf7;
+  --color-brand-200: #b9dce9;
+  --color-brand-300: #92c4df;
+  --color-brand-600: #24698d;
+  --color-brand-700: #195273;
+  --color-brand-800: #143e60;
+  --color-brand-900: #102f4c;
+  --color-apricot: #9ee6e3;
+}
+[data-theme="night"] {
+  --color-canvas: #10191a;
+  --color-brand-50: #233332;
+  --color-brand-100: #2c4642;
+  --color-brand-200: #aacfc2;
+  --color-brand-300: #87bda5;
+  --color-brand-600: #4a927a;
+  --color-brand-700: #22634f;
+  --color-brand-800: #174838;
+  --color-brand-900: #102f2b;
+  --color-apricot: #ffd18f;
+}
+
+[data-theme="night"] {
+  color-scheme: dark;
+  --color-stone-50: #213031;
+  --color-stone-100: #283939;
+  --color-stone-200: #374949;
+  --color-stone-300: #607574;
+  --color-stone-600: #b3c6c2;
+  --color-stone-700: #d4e2de;
+  --color-stone-800: #e4eeea;
+  --color-stone-900: #f5faf7;
+}
+:root[data-theme="night"] {
+  body.amb-scope {
+    --amb-fill-light-intensity: 0.42;
+  }
+  :is(.bg-white, .metric:not(:first-child), .product-grid .product, .product-list, .floor-jumps a:not([data-ready="true"])) {
+    background-color: var(--color-stone-50);
+  }
+  :is(.text-brand-700, .text-brand-800, .text-brand-900, .page-title, .section-title, .product-price, .floor-jumps strong) {
+    color: #b0e9d2;
+  }
+  :is(.bg-apricot, .bg-white\/95, .product-grid .product-add) {
+    color: #102f2b;
+  }
+  :is(.bg-brand-900, .service-header, .glass-forest, .work-cover, .menu-cover) {
+    --color-brand-50: #eff7f1;
+  }
+  :is(.bg-stone-900\/50) {
+    background-color: rgb(0 0 0 / 64%);
+  }
+  .station-lanes > section {
+    background-color: var(--color-stone-100);
+  }
+  :is(.bg-red-50,.bg-green-50,.bg-amber-50,.bg-amber-100,.bg-blue-50,.bg-orange-50,.bg-yellow-50) {
+    --color-stone-600: #425652;
+    --color-stone-700: #384e46;
+    --color-stone-800: #253d35;
+    --color-stone-900: #162f28;
+    color-scheme: light;
+  }
+  .ambient.amb-surface:not(.text-white) {
+    color: var(--color-stone-900);
+  }
+  .glass-forest, .service-header {
+    --color-brand-50: #eff7f1;
+  }
+  .text-red-700:not([class*="bg-red"]) { color: #ffada6; }
+  .text-green-700:not([class*="bg-green"]) { color: #94e3bb; }
+}
+
 @layer base {
   html,
   body,
@@ -204,8 +303,8 @@
   }
 
   .menu-cover {
-    background: linear-gradient(90deg, #092b22ed, #092b2270 48%, transparent 80%),
-      url('/coffee-table.jpg') 60% 48% / cover no-repeat #0d342b;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-brand-900) 94%, transparent), color-mix(in srgb, var(--color-brand-900) 44%, transparent) 48%, transparent 80%),
+      url('/coffee-table.jpg') 60% 48% / cover no-repeat var(--color-brand-900);
   }
 
   .product-grid {
@@ -265,7 +364,7 @@
 
   .welcome {
     background: linear-gradient(110deg, #09291fcb, #09291f44),
-      url('/coffee-table.jpg') 65% center / cover no-repeat #0d342b;
+      url('/coffee-table.jpg') 65% center / cover no-repeat var(--color-brand-900);
   }
 
   .welcome form {
@@ -279,7 +378,7 @@
   }
 
   .workspace {
-    background: linear-gradient(180deg, #e9efe5, transparent 26rem), var(--color-canvas);
+    background: linear-gradient(180deg, var(--color-brand-50), transparent 26rem), var(--color-canvas);
   }
   .glass-surface {
     --glass-base: var(--color-canvas);
@@ -316,20 +415,20 @@
     @apply text-xs font-bold tracking-[.16em] uppercase;
   }
   .service-header {
-    background: linear-gradient(110deg, #0c382e 15%, #195943 65%, #103d32);
+    background: linear-gradient(110deg, var(--color-brand-900) 15%, var(--color-brand-700) 65%, var(--color-brand-800));
   }
   .work-cover {
     @apply flex min-h-32 items-center rounded-3xl p-6 text-white sm:min-h-40 sm:p-8;
-    background: linear-gradient(90deg, #082b22f5, #0b352aaa 52%, #12312810 95%),
-      url('/coffee-table.jpg') 52% 44% / cover no-repeat #0d342b;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-brand-900) 96%, transparent), color-mix(in srgb, var(--color-brand-900) 68%, transparent) 52%, #12312810 95%),
+      url('/coffee-table.jpg') 52% 44% / cover no-repeat var(--color-brand-900);
   }
   .work-cover > div {
     @apply max-w-[68%];
   }
   @media (width >= 64rem) {
     .work-cover {
-      background: linear-gradient(90deg, #0d342b 45%, transparent 90%),
-        url('/coffee-table.jpg') right 44% / 56% auto no-repeat #0d342b;
+      background: linear-gradient(90deg, var(--color-brand-900) 45%, transparent 90%),
+        url('/coffee-table.jpg') right 44% / 56% auto no-repeat var(--color-brand-900);
     }
   }
   .order-state {
@@ -378,8 +477,8 @@
   }
   .metric:first-child {
     @apply border-brand-900 bg-brand-900;
-    background: linear-gradient(110deg,#092d26fa 15%,#0b342ac9 70%,#103f3355),
-      url('/coffee-table.jpg') center / cover no-repeat #0d342b;
+    background: linear-gradient(110deg,var(--color-brand-900) 15%,color-mix(in srgb, var(--color-brand-900) 80%, transparent) 70%,#103f3355),
+      url('/coffee-table.jpg') center / cover no-repeat var(--color-brand-900);
   }
   .metric:first-child p {
     @apply text-white;

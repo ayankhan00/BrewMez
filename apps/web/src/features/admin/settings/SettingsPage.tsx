@@ -207,7 +207,7 @@ export function SettingsPage() {
             </span>
             <Button disabled={save.isPending || !choice || choice === current}
               onClick={() => choice && saveSection('theme', { brand: { theme: choice } })}>
-              {save.isPending && save.variables.section === 'theme' ? 'Saving?' : 'Save theme'}
+              {save.isPending && save.variables.section === 'theme' ? 'Saving…' : 'Save theme'}
             </Button>
           </div>
         </Section>
