@@ -1,4 +1,63 @@
 @import 'tailwindcss';
+@import '@ambientcss/css/ambient.css' layer(components);
+
+@layer components {
+  /* Upper-left light shared by all screens and portalled dialogs. */
+  body.amb-scope {
+    --amb-albedo: var(--color-canvas);
+    --amb-light-x: -0.4;
+    --amb-light-y: -1;
+    --amb-light-distance: 1;
+    --amb-key-light-intensity: 0.9;
+    --amb-fill-light-intensity: 0.92;
+    --amb-light-saturation: 0%;
+  }
+  .ambient {
+    --amb-thickness: 1.5;
+  }
+  .ambient.amb-fillet {
+    --amb-thickness: 1.5;
+  }
+  .ambient.amb-fillet:active:not(:disabled) {
+    --amb-thickness: 0.5;
+  }
+  .ambient.light-well {
+    --amb-thickness: -1;
+    --amb-albedo: var(--color-stone-100);
+    border: 1px solid var(--color-stone-300);
+  }
+  .welcome > .ambient,
+  .service-header .ambient,
+  .workspace > aside .ambient,
+  .ambient.glass-forest {
+    --amb-ground: var(--color-brand-900);
+    --amb-bounce: 0;
+  }
+  .welcome > .ambient .ambient {
+    --amb-ground: var(--color-stone-50);
+  }
+  @supports not (color: color(from white srgb-linear r g b)) {
+    .amb-surface {
+      background-color: var(--amb-albedo);
+    }
+  }
+  .ambient.light-overlay {
+    --amb-elevation: 8;
+    --amb-bounce: 0;
+    --amb-albedo: var(--color-stone-50);
+  }
+  .ambient.glass-inset {
+    --amb-thickness: 1;
+  }
+  .ambient.glass-surface {
+    --amb-bounce: 0;
+    --amb-thickness: 1;
+    --amb-elevation: 1;
+  }
+  .glass-surface .ambient {
+    --amb-ground: var(--glass-base);
+  }
+}
 
 @font-face {
   font-family: 'DM Sans';
@@ -21,6 +80,7 @@
   --color-stone-100: #f0f2eb;
   --color-stone-200: #dfe4da;
   --color-stone-300: #c1cdc4;
+  --color-stone-400: #596c65;
   --color-stone-600: #53645e;
   --color-stone-700: #384e46;
   --color-stone-800: #253d35;
@@ -34,7 +94,6 @@
   --color-brand-800: #103f33;
   --color-brand-900: #0d342b;
   --color-apricot: #ffce8e;
-  --shadow-card: 0 2px 3px #12342806, 0 8px 24px #12342808;
   --animate-sheet: sheet 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-fade: fade 160ms ease-out;
 
@@ -50,6 +109,138 @@
     }
   }
 }
+
+[data-theme="forest"] {
+  --color-canvas: #f7f5ed;
+  --color-brand-50: #eff7f1;
+  --color-brand-100: #daeee1;
+  --color-brand-200: #b6dcc9;
+  --color-brand-300: #87bda5;
+  --color-brand-600: #237158;
+  --color-brand-700: #13533f;
+  --color-brand-800: #103f33;
+  --color-brand-900: #0d342b;
+  --color-apricot: #ffce8e;
+}
+[data-theme="espresso"] {
+  --color-canvas: #faf3e9;
+  --color-brand-50: #faf1eb;
+  --color-brand-100: #f5e3d2;
+  --color-brand-200: #e9c7ae;
+  --color-brand-300: #d5a37e;
+  --color-brand-600: #955338;
+  --color-brand-700: #78412d;
+  --color-brand-800: #5d3327;
+  --color-brand-900: #40251e;
+  --color-apricot: #ffbf87;
+}
+[data-theme="coast"] {
+  --color-canvas: #f1f6fa;
+  --color-brand-50: #eef7fc;
+  --color-brand-100: #d9edf7;
+  --color-brand-200: #b9dce9;
+  --color-brand-300: #92c4df;
+  --color-brand-600: #24698d;
+  --color-brand-700: #195273;
+  --color-brand-800: #143e60;
+  --color-brand-900: #102f4c;
+  --color-apricot: #9ee6e3;
+}
+[data-theme="night"] {
+  --color-canvas: #10191a;
+  --color-brand-50: #233332;
+  --color-brand-100: #2c4642;
+  --color-brand-200: #aacfc2;
+  --color-brand-300: #87bda5;
+  --color-brand-600: #4a927a;
+  --color-brand-700: #22634f;
+  --color-brand-800: #174838;
+  --color-brand-900: #102f2b;
+  --color-apricot: #ffd18f;
+}
+
+[data-theme="night"] {
+  color-scheme: dark;
+  --color-stone-50: #213031;
+  --color-stone-100: #283939;
+  --color-stone-200: #374949;
+  --color-stone-300: #788e89;
+  --color-stone-400: #a6bdb8;
+  --color-stone-600: #c0d2ce;
+  --color-stone-700: #d4e2de;
+  --color-stone-800: #e4eeea;
+  --color-stone-900: #f5faf7;
+  /* Keep status surfaces distinct without switching the whole ticket to light mode. */
+  --color-red-50: #38252a;
+  --color-red-100: #52292f;
+  --color-red-200: #b56169;
+  --color-red-500: #ef858c;
+  --color-red-800: #ffc2be;
+  --color-green-100: #153f32;
+  --color-green-800: #b2f3cf;
+  --color-amber-50: #342b20;
+  --color-amber-100: #49361e;
+  --color-amber-200: #614723;
+  --color-amber-700: #ffd697;
+  --color-amber-800: #ffda9a;
+  --color-amber-900: #ffe0a9;
+  --color-amber-950: #fff0cd;
+  --color-blue-100: #203958;
+  --color-blue-800: #c0ddff;
+  --color-sky-100: #173951;
+  --color-sky-900: #b9e3ff;
+}
+:root[data-theme="night"] {
+  body.amb-scope {
+    --amb-fill-light-intensity: 0.42;
+  }
+  :is(.bg-white, .metric:not(:first-child), .product-grid .product, .product-list, .floor-jumps a:not([data-ready="true"])) {
+    background-color: var(--color-stone-50);
+  }
+  :is(.text-brand-700, .text-brand-800, .text-brand-900, .page-title, .section-title, .product-price, .floor-jumps strong) {
+    color: #b0e9d2;
+  }
+  :is(.bg-apricot, .bg-white\/95, .product-grid .product-add) {
+    color: #102f2b;
+  }
+
+  :is(.bg-stone-900\/50) {
+    background-color: rgb(0 0 0 / 64%);
+  }
+  .station-lanes > section {
+    background-color: var(--color-stone-100);
+  }
+  .station-lanes > section:nth-child(2) { background-color: #332e26; }
+  .station-lanes > section:nth-child(3) { background-color: #19392f; }
+  .bg-stone-900 { background-color: #182729; }
+  .order-state[data-status=completed] { color: #c4f4dc; }
+  .text-brand-100, .text-brand-50 { color: #edfff6; }
+  .dark-action { color: #ffb6b0 !important; }
+  .text-red-600, .text-red-700 { color: #ffb6b0; }
+  .text-green-700 { color: #a1ebc5; }
+  .bg-green-700:hover { background-color: #095434; }
+  .bg-red-700:hover { background-color: #891823; }
+  .product:hover .product-add { color: white; background-color: var(--color-brand-700); }
+  :is(input,textarea)::placeholder { color: var(--color-stone-600); }
+  .glass-surface:not(.glass-forest) {
+    --glass-base: #172727;
+    --glass-light: #467064;
+    --glass-opacity: 94%;
+  }
+  .glass-forest { --glass-opacity: 97%; }
+  .light-well { --amb-albedo: #182728; }
+  .ambient.light-overlay { --amb-ground: #10191a; }
+  .ambient.amb-surface:disabled { opacity: .72; }
+  .ambient.amb-surface:not(.text-white) {
+    color: var(--color-stone-900);
+  }
+
+}
+
+/* Avoid interpolating through low-contrast foreground/background pairs. */
+html[data-changing-theme] * { transition: none !important; }
+:root[data-theme="night"] :focus-visible { outline-color: #94e3bb; }
+:is(.service-header, .glass-forest, .work-cover) :focus-visible { outline-color: var(--color-apricot); }
 
 @layer base {
   html,
@@ -71,6 +262,11 @@
 
   button:disabled {
     cursor: not-allowed;
+  }
+
+  :is(input, textarea)::placeholder {
+    color: var(--color-stone-600);
+    opacity: 1;
   }
 
   :focus-visible {
@@ -97,7 +293,7 @@
 
 /* Tailwind's even spacing steps give 8, 16, 24 and 32px at the default root size. */
 @layer components {
-  @media (width < 40rem) {
+  @media (width < 80rem) {
     .staff-directory {
       table, tbody, td {
         display: block;
@@ -118,6 +314,17 @@
       td:last-child > div {
         justify-content: start;
       }
+      @media (width >= 40rem) {
+        tbody {
+          @apply grid grid-cols-2;
+        }
+        tbody tr {
+          @apply min-w-0 content-start border-r border-stone-200;
+        }
+        td:last-child > div {
+          @apply grid grid-cols-2;
+        }
+      }
     }
   }
 
@@ -134,20 +341,168 @@
     overflow-wrap: anywhere;
   }
 
+  .menu-cover {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-brand-900) 94%, transparent), color-mix(in srgb, var(--color-brand-900) 44%, transparent) 48%, transparent 80%),
+      url('/coffee-table.jpg') 60% 48% / cover no-repeat var(--color-brand-900);
+  }
+
+  .product-grid {
+    @apply mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4;
+  }
+  .product-list {
+    @apply mt-4 grid gap-x-8 rounded-3xl border border-stone-200 bg-white px-4 md:grid-cols-2;
+  }
+  .product {
+    @apply relative flex h-full w-full text-left transition-colors;
+  }
+  .product-grid .product {
+    @apply flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white;
+  }
+  .product-list .product {
+    @apply items-center gap-2 border-b border-stone-100 py-4 sm:gap-4;
+  }
+  .product-frame {
+    @apply aspect-square w-full shrink-0 overflow-hidden bg-stone-100;
+  }
+  .product-list .product-frame {
+    @apply size-16 rounded-xl sm:size-20;
+  }
+  .product-photo {
+    @apply block size-full transition-transform duration-300;
+  }
+  .product-copy {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+  .product-grid .product-copy {
+    @apply w-full px-2 py-4 min-[375px]:px-4;
+  }
+  .product-name {
+    @apply text-base leading-5 font-bold tracking-tight sm:text-lg sm:leading-6;
+    overflow-wrap: anywhere;
+  }
+  .product-price {
+    @apply mt-auto block pt-2 text-sm font-semibold text-brand-700 tabular-nums;
+  }
+  .product-add {
+    @apply grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700 transition;
+  }
+  .product-grid .product-add {
+    @apply absolute top-2 right-2 bg-white/95 text-brand-900;
+  }
+  @media (hover: hover) {
+    .product:hover .product-add {
+      @apply bg-brand-700 text-white;
+    }
+    .product:hover .product-photo {
+      transform: scale(1.045);
+    }
+    .product-grid .product:hover {
+      @apply border-brand-300;
+    }
+  }
+
   .welcome {
-    background: linear-gradient(155deg, #0d342b 0%, #195943 100%);
+    background: linear-gradient(110deg, color-mix(in srgb, var(--color-brand-900) 82%, transparent), color-mix(in srgb, var(--color-brand-900) 32%, transparent)),
+      url('/coffee-table.jpg') 65% center / cover no-repeat var(--color-brand-900);
   }
 
-  .welcome form {
-    box-shadow: 0 24px 80px #051c1860;
+  @media (width >= 64rem) {
+    .welcome:has(form) {
+      justify-content: flex-start;
+      padding-inline: clamp(4rem, 10vw, 14rem);
+    }
   }
 
+  .workspace {
+    background: linear-gradient(180deg, var(--color-brand-50), transparent 26rem), var(--color-canvas);
+  }
+  .glass-surface {
+    --glass-base: var(--color-canvas);
+    --glass-light: var(--color-brand-200);
+    --glass-opacity: 91%;
+    background-color: var(--glass-base);
+    background-image: radial-gradient(ellipse 20rem 12rem at 0 0,
+      color-mix(in srgb, var(--glass-light) 22%, transparent), transparent);
+  }
+  .glass-forest {
+    --glass-base: var(--color-brand-900);
+    --glass-light: var(--color-brand-300);
+    --glass-opacity: 96%;
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @media not (prefers-reduced-transparency: reduce) {
+      .glass-surface {
+        background-color: color-mix(in srgb, var(--glass-base) var(--glass-opacity), transparent);
+        -webkit-backdrop-filter: blur(20px) saturate(165%);
+        backdrop-filter: blur(20px) saturate(165%);
+      }
+    }
+  }
+  .workspace :is(main, section, header, li) {
+    min-width: 0;
+  }
+  .workspace .section-title {
+    @apply font-display text-xl font-semibold leading-6;
+  }
+  .workspace .page-title {
+    @apply sm:text-[2.5rem];
+  }
+  .workspace-label {
+    @apply text-xs font-bold tracking-[.16em] uppercase;
+  }
+  .service-header {
+    background: linear-gradient(110deg, var(--color-brand-900) 15%, var(--color-brand-700) 65%, var(--color-brand-800));
+  }
+  .work-cover {
+    @apply flex min-h-32 items-center rounded-3xl p-6 text-white sm:min-h-40 sm:p-8;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-brand-900) 96%, transparent), color-mix(in srgb, var(--color-brand-900) 68%, transparent) 52%, #12312810 95%),
+      url('/coffee-table.jpg') 52% 44% / cover no-repeat var(--color-brand-900);
+  }
+  .work-cover > div {
+    @apply max-w-[68%];
+  }
+  @media (width >= 64rem) {
+    .work-cover {
+      background: linear-gradient(90deg, var(--color-brand-900) 45%, transparent 90%),
+        url('/coffee-table.jpg') right 44% / 56% auto no-repeat var(--color-brand-900);
+    }
+  }
+  .order-state {
+    @apply inline-block rounded-full bg-stone-100 px-4 py-2 text-xs font-bold text-stone-700;
+  }
+  .order-state[data-status=pending] {
+    @apply bg-amber-100 text-amber-900;
+  }
+  .order-state[data-status=accepted] {
+    @apply bg-sky-100 text-sky-900;
+  }
+  .order-state[data-status=completed] {
+    @apply bg-brand-100 text-brand-800;
+  }
+  .order-state[data-status=rejected] {
+    @apply bg-red-100 text-red-800;
+  }
+  .floor-jumps a {
+    @apply flex min-h-16 flex-col justify-center rounded-2xl border border-stone-200 bg-white p-2 text-center text-xs font-semibold text-stone-700 transition hover:border-brand-600 sm:flex-row sm:items-center sm:gap-4 sm:text-base;
+  }
+  .floor-jumps strong {
+    @apply text-2xl font-semibold text-brand-800 tabular-nums;
+  }
+  .floor-jumps a[data-ready=true] {
+    @apply border-brand-700 bg-brand-700 text-white;
+  }
+  .floor-jumps a[data-ready=true] strong {
+    @apply text-apricot;
+  }
+
+  .receipt {
+    @apply min-h-dvh sm:my-8 sm:min-h-0 sm:rounded-3xl;
+  }
   .receipt > header {
-    @apply border-dashed bg-brand-50 pb-6 sm:px-8;
+    @apply border-dashed bg-brand-50 sm:rounded-t-3xl;
   }
-
-  .receipt > :is(section, div):not([role]) {
-    @apply sm:px-8;
+  .receipt :is(button, a):focus-visible {
+    outline-offset: 0;
   }
 
   .metric {
@@ -158,7 +513,8 @@
   }
   .metric:first-child {
     @apply border-brand-900 bg-brand-900;
-    background-image: radial-gradient(circle at 95% 100%, transparent 3rem, #ffffff15 3.1rem, transparent 3.2rem, transparent 4rem, #ffffff15 4.1rem, transparent 4.2rem, transparent 5rem, #ffffff15 5.1rem, transparent 5.2rem);
+    background: linear-gradient(110deg,var(--color-brand-900) 15%,color-mix(in srgb, var(--color-brand-900) 80%, transparent) 70%,#103f3355),
+      url('/coffee-table.jpg') center / cover no-repeat var(--color-brand-900);
   }
   .metric:first-child p {
     @apply text-white;

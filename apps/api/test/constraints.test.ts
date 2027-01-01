@@ -58,6 +58,7 @@ describe('migrations', () => {
       '006_audit_indexes.sql',
       '007_amendments.sql',
       '008_line_positions.sql',
+      '009_brand_theme.sql',
     ]);
   });
 });

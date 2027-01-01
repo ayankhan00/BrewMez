@@ -1,3 +1,4 @@
+import type { BrandTheme } from '@brewmez/shared';
 import type { StaffRole } from '@brewmez/shared';
 import type { PoolClient } from 'pg';
 import { pool } from '../../db/pool.js';
@@ -11,6 +12,7 @@ export interface StaffRecord {
   id: string;
   brandId: string;
   brandName: string;
+  theme: BrandTheme;
   email: string;
   name: string;
   passwordHash: string;
@@ -27,7 +29,7 @@ export interface SessionRecord extends StaffRecord {
 }
 
 const STAFF_FIELDS = `
-  u.id, u.brand_id as "brandId", b.name as "brandName", u.email, u.name,
+  u.id, u.brand_id as "brandId", b.name as "brandName", b.theme, u.email, u.name,
   u.password_hash as "passwordHash", u.role, u.active,
   u.failed_logins as "failedLogins", u.locked_until as "lockedUntil",
   u.must_change_password as "mustChangePassword"
@@ -69,7 +71,7 @@ export async function findStaffBySession(tokenHash: string): Promise<SessionReco
      left join user_branches ub on ub.user_id = u.id
      left join branches br on br.id = ub.branch_id and br.brand_id = u.brand_id and br.active
      where s.token_hash = $1 and s.revoked_at is null and s.expires_at > now() and u.active
-     group by u.id, b.name, s.id`,
+     group by u.id, b.name, b.theme, s.id`,
     [tokenHash],
   );
   return rows[0] ?? null;

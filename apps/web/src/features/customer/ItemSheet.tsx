@@ -100,12 +100,12 @@ export function ItemSheet({
         role="dialog"
         aria-modal="true"
         aria-label={item.name}
-        className="mx-auto max-h-[92dvh] w-full max-w-2xl animate-sheet overflow-y-auto rounded-t-3xl bg-white px-4 pt-6"
+        className="mx-auto max-h-[92dvh] w-full max-w-2xl animate-sheet overflow-y-auto rounded-t-3xl ambient amb-surface light-overlay px-4 pt-6"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-2">
-          <MenuArt name={item.name} imageUrl={item.imageUrl} />
-          <h2 className="flex-1 self-center font-display text-2xl font-semibold text-brand-900">{item.name}</h2>
+          <MenuArt name={item.name} imageUrl={item.imageUrl} size="size-24 shrink-0 rounded-2xl sm:size-32" />
+          <h2 className="min-w-0 flex-1 self-center break-words font-display text-2xl font-semibold text-brand-900">{item.name}</h2>
           <button
             type="button"
             aria-label="Close"
@@ -205,38 +205,13 @@ export function ItemSheet({
           </label>
           <input
             id="line-note"
-            className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 text-base"
+            className="ambient amb-surface light-well mt-2 min-h-12 w-full rounded-xl px-4 text-base"
             maxLength={200}
             placeholder="Less sugar, extra hot…"
             value={note}
             onChange={(event) => setNote(event.target.value)}
           />
         </section>
-
-        <div className="mt-6 flex items-center justify-between">
-          <span className="text-base font-semibold text-stone-900">Quantity</span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Fewer"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
-              disabled={quantity <= 1}
-              onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-            >
-              <Icon name="minus" />
-            </button>
-            <span className="w-8 text-center text-lg font-semibold tabular-nums">{quantity}</span>
-            <button
-              type="button"
-              aria-label="More"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
-              disabled={quantity >= 20}
-              onClick={() => setQuantity((value) => Math.min(20, value + 1))}
-            >
-              <Icon name="plus" />
-            </button>
-          </div>
-        </div>
 
         {brokenGroup && (
           <p className="mt-4 text-sm font-medium text-amber-800">
@@ -250,7 +225,31 @@ export function ItemSheet({
           </p>
         )}
 
-        <div className="sticky bottom-0 -mx-4 mt-6 border-t border-stone-100 bg-white px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="sticky bottom-0 -mx-4 mt-6 grid items-center gap-2 border-t border-stone-200 ambient glass-surface px-4 pt-2 sm:grid-cols-[auto_1fr] sm:gap-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="flex items-center justify-between">
+            <span className="text-base font-semibold text-stone-900 sm:sr-only">Quantity</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Fewer"
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
+                disabled={quantity <= 1}
+                onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+              >
+                <Icon name="minus" />
+              </button>
+              <span aria-live="polite" className="w-6 text-center text-lg font-semibold tabular-nums">{quantity}</span>
+              <button
+                type="button"
+                aria-label="More"
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition hover:bg-stone-100 disabled:opacity-40"
+                disabled={quantity >= 20}
+                onClick={() => setQuantity((value) => Math.min(20, value + 1))}
+              >
+                <Icon name="plus" />
+              </button>
+            </div>
+          </div>
           <Button
             className="min-h-14 w-full rounded-xl text-base!"
             disabled={!canAdd}

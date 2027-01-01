@@ -8,3 +8,12 @@
   never read `package-lock.json`, `test-results/` or the full `openapi.json`.
 - Work one section-14 chunk at a time and update the status file at the end of each chunk.
 - Before claiming a chunk is done: `npm run typecheck`, `npm test`, `npm run openapi:check`.
+
+## Project-wide frontend design
+
+For customer, staff, admin and shared UI work, use the project skills
+[`liquid-glass-frontend`](skill/liquid-glass-frontend/SKILL.md) and
+[`layered-glass`](skill/layered-glass/SKILL.md) alongside the existing 8-point design grid.
+The layered-glass guide defines how to apply the supplied visual direction in BrewMez.
+Use [ambient-lighting](skill/ambient-lighting/SKILL.md) for depth across all frontend surfaces.
+Keep lighting in the shared stylesheet and preserve the glass accessibility fallbacks.

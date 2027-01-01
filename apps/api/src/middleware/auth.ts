@@ -1,3 +1,4 @@
+import type { BrandTheme } from '@brewmez/shared';
 import type { StaffRole } from '@brewmez/shared';
 import { can, type Action } from '@brewmez/shared';
 import type { Request, RequestHandler } from 'express';
@@ -17,6 +18,7 @@ export interface StaffContext {
   email: string;
   name: string;
   brandName: string;
+  theme: BrandTheme;
   branches: BranchRef[];
 }
 
@@ -49,6 +51,7 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
       email: record.email,
       name: record.name,
       brandName: record.brandName,
+      theme: record.theme,
       branches: record.branches,
     };
     next();

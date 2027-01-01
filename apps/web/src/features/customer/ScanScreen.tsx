@@ -14,7 +14,7 @@ export function ScanScreen({
 }) {
   return (
     <main className="welcome flex min-h-full items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-3xl bg-canvas p-6 text-center shadow-xl sm:p-8">
+      <div className="w-full max-w-md rounded-3xl bg-canvas p-6 text-center ambient amb-surface light-overlay sm:p-8">
         <img src="/cafe.svg" alt="" className="mx-auto w-64" />
         <h1 className="mt-4 page-title">{title}</h1>
         <p className="mt-2 text-base text-stone-600">{message}</p>

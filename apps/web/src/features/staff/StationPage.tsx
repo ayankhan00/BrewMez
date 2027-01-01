@@ -1,3 +1,4 @@
+import { ProductImage } from '../../components/ProductImage';
 import type { Station, StationTicket, TicketStatusRequest } from '@brewmez/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
@@ -112,12 +113,12 @@ export function StationPage() {
         </Button>
       </div>
 
-      <div className="station-lanes grid gap-4 lg:grid-cols-3">
+      <div className="station-lanes grid items-start gap-4 md:grid-cols-3">
         {COLUMNS.map((column) => {
           const columnTickets = list.filter((ticket) => ticket.status === column.status);
           return (
-            <section key={column.status} className="rounded-2xl p-4">
-              <h2 className="px-2 pb-4 section-title">
+            <section key={column.status} className="min-w-0 rounded-2xl p-4 md:max-lg:p-2">
+              <h2 className="px-2 pb-4 section-title md:max-lg:py-2">
                 {column.title} ({columnTickets.length})
               </h2>
               {columnTickets.length === 0 ? (
@@ -127,9 +128,9 @@ export function StationPage() {
                   {columnTickets.map((ticket) => {
                     const minutes = ageMinutes(ticket.createdAt, now);
                     return (
-                      <li key={ticket.id} className={`rounded-xl border-l-4 border-y border-r p-4 shadow-card ${ageTone(minutes)}`}>
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-lg font-bold text-stone-900">
+                      <li key={ticket.id} className={`rounded-xl border-l-4 border-y border-r p-4 ambient md:max-lg:p-2 ${ageTone(minutes)}`}>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-lg font-bold text-stone-900 md:max-lg:text-base">
                             Table {ticket.tableLabel} · {ticket.shortCode}
                           </p>
                           <span
@@ -146,22 +147,25 @@ export function StationPage() {
                         </div>
                         <ul className="mt-4 space-y-2 text-base text-stone-800">
                           {ticket.items.map((line) => (
-                            <li key={line.id}>
-                              <span className="font-semibold">
-                                {line.quantity}× {line.itemName}
-                              </span>{' '}
-                              <span className="text-stone-600">({line.sizeName})</span>
-                              {line.options.length > 0 && (
+                            <li key={line.id} className="flex items-start gap-2">
+                              <ProductImage name={line.itemName} />
+                              <div className="min-w-0 break-words">
                                 <span className="font-semibold">
-                                  {' '}
-                                  · {line.options.join(', ')}
-                                </span>
-                              )}
-                              {line.note && (
-                                <span className="mt-2 block rounded-lg bg-amber-100 px-2 py-2 text-sm font-semibold text-amber-950">
-                                  {line.note}
-                                </span>
-                              )}
+                                  {line.quantity}× {line.itemName}
+                                </span>{' '}
+                                <span className="text-stone-600">({line.sizeName})</span>
+                                {line.options.length > 0 && (
+                                  <span className="font-semibold">
+                                    {' '}
+                                    · {line.options.join(', ')}
+                                  </span>
+                                )}
+                                {line.note && (
+                                  <span className="mt-2 block rounded-lg bg-amber-100 px-2 py-2 text-sm font-semibold text-amber-950">
+                                    {line.note}
+                                  </span>
+                                )}
+                              </div>
                             </li>
                           ))}
                         </ul>

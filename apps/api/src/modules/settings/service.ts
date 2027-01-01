@@ -17,6 +17,7 @@ function toSettings(row: SettingsRow, rules: { rateBps: number; paymentMethod: P
     brand: {
       id: row.brandId,
       name: row.brandName,
+      theme: row.theme,
       primaryColor: row.primaryColor,
       logoUrl: row.logoUrl,
       showPoweredBy: row.showPoweredBy,

@@ -1,3 +1,4 @@
+import { ProductImage } from '../../../components/ProductImage';
 import type { Category, ItemSize, MenuItem } from '@brewmez/shared';
 import { formatMoney, STATIONS } from '@brewmez/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -116,6 +117,11 @@ export function MenuPage() {
 
   const categoryList = categories.data;
   const selectedId = selected ?? categoryList[0]?.id ?? null;
+  const currentCategory = categoryList.find(category => category.id === selectedId);
+  function selectCategory(id: string) {
+    setSearch('');
+    setSelected(id);
+  }
   const term = search.trim().toLowerCase();
   const visibleItems = term
     ? items.data.filter((item) => item.name.toLowerCase().includes(term))
@@ -153,14 +159,22 @@ export function MenuPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="page-title">Menu</h1>
+      <div className="work-cover">
+        <div>
+          <p className="workspace-label text-apricot">Catalog</p>
+          <h1 className="mt-2 font-display text-4xl font-semibold">Menu</h1>
+          <p className="mt-2 text-sm text-brand-50">{items.data.length} items across {categoryList.length} categories</p>
+          <a href="#categories" className="inline-flex min-h-12 items-center text-sm font-semibold text-apricot underline underline-offset-4 lg:hidden">
+            Manage categories
+          </a>
+        </div>
       </div>
 
       {mutationError && <Alert>{errorMessage(mutationError)}</Alert>}
 
-      <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
-        <Section title="Categories" description="Drag to reorder.">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[280px_minmax(0,1fr)] max-lg:[&>#categories]:order-last">
+        <Section id="categories" title="Categories" description="Drag to reorder.">
+          <a href="#items" className="mb-4 block text-sm font-semibold text-brand-700 underline lg:hidden">Back to items</a>
           <ul className="space-y-2">
             {categoryList.map((category) => (
               <li
@@ -169,8 +183,8 @@ export function MenuPage() {
                 onDragStart={() => setDragId(category.id)}
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={() => dropOn(category.id)}
-                className={`flex items-center gap-2 rounded-md px-2 py-2 ${
-                  category.id === selectedId ? 'bg-stone-100' : ''
+                className={`flex min-h-12 items-center gap-2 rounded-xl px-2 ${
+                  category.id === selectedId && !term ? 'bg-brand-100 font-bold' : 'hover:bg-stone-50'
                 }`}
               >
                 <span className="cursor-grab text-stone-400" aria-hidden>
@@ -178,8 +192,13 @@ export function MenuPage() {
                 </span>
                 <button
                   type="button"
-                  className="flex-1 text-left text-sm text-stone-800"
-                  onClick={() => setSelected(category.id)}
+                  className="min-h-12 flex-1 text-left text-sm text-stone-800"
+                  onClick={() => {
+                    selectCategory(category.id);
+                    if (window.matchMedia('(width < 64rem)').matches) {
+                      document.getElementById('items')?.scrollIntoView();
+                    }
+                  }}
                 >
                   {category.name}
                 </button>
@@ -226,15 +245,17 @@ export function MenuPage() {
         </Section>
 
         <Section
-          title="Items"
-          description={term ? 'Searching every category.' : 'Prices are what the customer pays before tax.'}
+          id="items"
+          title={term ? 'Search results' : currentCategory?.name ?? 'Items'}
+          description={term ? 'Searching every category.' : 'Prices before tax.'}
           actions={
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:w-auto">
               <Input
+                type="search"
+                aria-label="Search all items"
                 placeholder="Search all items"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                className="w-44"
               />
               <Button onClick={() => setAddItemOpen(true)} disabled={!selectedId}>
                 Add item
@@ -242,30 +263,39 @@ export function MenuPage() {
             </div>
           }
         >
+          {categoryList.length > 0 && (
+            <div className="mb-4 lg:hidden">
+              <Select label="Browse category" value={term ? '' : selectedId ?? ''} onChange={event => selectCategory(event.target.value)}>
+                {term && <option value="" disabled>All categories</option>}
+                {categoryList.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
+              </Select>
+            </div>
+          )}
           {visibleItems.length === 0 ? (
-            <EmptyState>No items here yet.</EmptyState>
+            <EmptyState>{term ? 'No matching items. Try a different name.' : 'No items here yet.'}</EmptyState>
           ) : (
-            <ul className="space-y-2">
+            <ul className="divide-y divide-stone-200">
               {visibleItems.map((item) => (
                 <li
                   key={item.id}
-                  className="flex flex-wrap items-center gap-2 rounded-md border border-stone-200 px-4 py-2"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-4 first:pt-0 last:pb-0 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,35%)]"
                 >
                   <Link
                     to={`/admin/menu/items/${item.id}`}
-                    className="flex-1 text-sm font-medium text-stone-900 hover:underline"
+                    className="group flex min-w-0 items-center gap-2 rounded-xl text-sm font-semibold text-stone-900 hover:text-brand-700 sm:gap-4 sm:text-base"
                   >
-                    {item.name}
+                    <ProductImage name={item.name} imageUrl={item.imageUrl} size="size-14 sm:size-20" />
+                    <span className="min-w-0 break-words group-hover:underline">{item.name}</span>
                   </Link>
                   <Toggle
                     checked={item.active}
                     label="Active"
                     onChange={(active) => toggleItem.mutate({ id: item.id, active })}
                   />
-                  <span className="flex flex-wrap items-center gap-2">
+                  <span className="col-span-2 flex flex-wrap items-center gap-2 xl:col-span-1 xl:justify-end">
                     {item.sizes.map((size) =>
                       priceEdit?.sizeId === size.id ? (
-                        <span key={size.id} className="flex items-center gap-2">
+                        <span key={size.id} className="flex flex-wrap items-center gap-2">
                           <input
                             aria-label={`Price for ${item.name} ${size.name}`}
                             className="w-24 rounded-md border border-stone-300 px-2 py-2 text-sm"
@@ -303,9 +333,9 @@ export function MenuPage() {
                               value: minorToRupees(size.priceMinor),
                             })
                           }
-                          className="rounded-full border border-stone-300 px-4 py-2 text-xs text-stone-700 hover:bg-stone-100"
+                          className="min-h-12 rounded-xl bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-800 tabular-nums transition hover:bg-brand-100"
                         >
-                          {size.name} {formatMoney(size.priceMinor)}
+                          <span className="mr-2 font-normal text-stone-600">{size.name}</span>{formatMoney(size.priceMinor)}
                         </button>
                       ),
                     )}

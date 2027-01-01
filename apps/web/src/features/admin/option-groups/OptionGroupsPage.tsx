@@ -1,7 +1,9 @@
+import { ProductImage } from '../../../components/ProductImage';
 import type { MenuItem, MenuOption, OptionGroup } from '@brewmez/shared';
 import { formatMoney } from '@brewmez/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Alert,
   Button,
@@ -54,15 +56,13 @@ export function OptionGroupsPage() {
 
   const selected = groups.data.find((group) => group.id === selectedId) ?? groups.data[0] ?? null;
   const usedBy = (groupId: string) =>
-    items.data
-      .filter((item) => item.optionGroups.some((group) => group.id === groupId))
-      .map((item) => item.name);
+    items.data.filter((item) => item.optionGroups.some((group) => group.id === groupId));
 
   return (
     <div className="space-y-4">
       <h1 className="page-title">Option groups</h1>
 
-      <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
         <Section title="Groups">
           <ul className="space-y-2">
             {groups.data.map((group) => (
@@ -75,7 +75,7 @@ export function OptionGroupsPage() {
                   }`}
                 >
                   {group.name}
-                  <span className={`ml-2 text-xs ${group.id === selected?.id ? 'text-stone-300' : 'text-stone-600'}`}>
+                  <span className={`ml-2 text-xs ${group.id === selected?.id ? 'text-white' : 'text-stone-600'}`}>
                     {group.minSelect}–{group.maxSelect}
                   </span>
                 </button>
@@ -132,7 +132,7 @@ export function OptionGroupsPage() {
   );
 }
 
-function GroupEditor({ group, usedBy }: { group: OptionGroup; usedBy: string[] }) {
+function GroupEditor({ group, usedBy }: { group: OptionGroup; usedBy: MenuItem[] }) {
   const queryClient = useQueryClient();
   const [form, setForm] = useState({
     name: group.name,
@@ -204,9 +204,21 @@ function GroupEditor({ group, usedBy }: { group: OptionGroup; usedBy: string[] }
         />
       </div>
 
-      <p className="mt-4 text-xs text-stone-600">
-        Used by: {usedBy.length > 0 ? usedBy.join(', ') : 'no item yet'}
-      </p>
+      <details className="mt-4 rounded-xl bg-stone-50 p-4">
+        <summary className="text-sm font-semibold text-brand-800">Linked items ({usedBy.length})</summary>
+        {usedBy.length === 0 ? <p className="mt-2 text-sm text-stone-600">No linked items yet.</p> : (
+          <ul className="mt-4 grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2">
+            {usedBy.map(item => (
+              <li key={item.id}>
+                <Link to={`/admin/menu/items/${item.id}`} className="flex items-center gap-2 rounded-xl p-2 text-sm font-medium hover:bg-brand-100">
+                  <ProductImage name={item.name} imageUrl={item.imageUrl} />
+                  {item.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </details>
 
       {saveGroup.isError && <div className="mt-4"><Alert>{errorMessage(saveGroup.error)}</Alert></div>}
 

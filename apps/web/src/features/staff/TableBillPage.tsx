@@ -1,3 +1,4 @@
+import { ProductImage } from '../../components/ProductImage';
 import type { PaymentMethod, StaffBill, StaffBillOrder, VoidLineRequest } from '@brewmez/shared';
 import { formatMoney, PAYMENT_METHODS } from '@brewmez/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -139,8 +140,9 @@ export function TableBillPage() {
                 <p className="sr-only">{lines(order)}</p>
                 <ul className="mt-2 divide-y divide-stone-100">
                   {order.items.map((line) => (
-                    <li key={line.id} className="flex items-start justify-between gap-2 py-2">
-                      <div className="min-w-0">
+                    <li key={line.id} className="flex flex-wrap items-start gap-2 py-4">
+                      <ProductImage name={line.itemName} />
+                      <div className="min-w-0 flex-1 basis-28 break-words">
                         <p
                           className={
                             line.voided

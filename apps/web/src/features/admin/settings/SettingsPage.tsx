@@ -1,4 +1,4 @@
-import type { BranchSettings, PaymentMethod, UpdateBranchSettingsRequest } from '@brewmez/shared';
+import type { BrandTheme, BranchSettings, PaymentMethod, UpdateBranchSettingsRequest } from '@brewmez/shared';
 import { PAYMENT_METHODS } from '@brewmez/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
@@ -14,6 +14,13 @@ import {
 import { api, errorMessage, fieldErrors } from '../../../lib/api';
 import { bpsToPercent, minorToRupees, percentToBps, rupeesToMinor } from '../../../lib/money';
 import { useMe } from '../../../lib/session';
+
+const THEMES = {
+  forest: 'Forest',
+  espresso: 'Espresso',
+  coast: 'Coastal Blue',
+  night: 'Night',
+} satisfies Record<BrandTheme, string>;
 
 const DAYS = [
   ['mon', 'Monday'],
@@ -97,6 +104,7 @@ export function SettingsPage() {
   });
 
   const [form, setForm] = useState<Form | null>(null);
+  const [choice, setChoice] = useState<BrandTheme | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const edited = useRef(false);
 
@@ -113,13 +121,19 @@ export function SettingsPage() {
       })),
     onSuccess: (result) => {
       queryClient.setQueryData(['branch-settings'], result.data);
+      if (result.section === 'theme') {
+        setChoice(null);
+        void queryClient.invalidateQueries({ queryKey: ['me'] });
+      }
       setSaved(result.section);
     },
   });
 
-  if (settings.isPending || !form) return <Loading />;
+  if (settings.isPending) return <Loading />;
   if (settings.isError) return <ErrorState error={settings.error} onRetry={() => settings.refetch()} />;
 
+  if (!form) return <Loading />;
+  const current = settings.data.brand.theme;
   const field = fieldErrors(save.error);
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {
     edited.current = true;
@@ -164,6 +178,39 @@ export function SettingsPage() {
         <Alert tone="info">
           Fields marked owner only are locked for managers: expiry, order cap and the powered-by line.
         </Alert>
+      )}
+
+      {isOwner && (
+        <Section title="Theme" description="Choose a palette for this brand across the customer menu, staff stations and admin panel.">
+          <fieldset disabled={save.isPending} className="grid min-w-0 grid-cols-2 gap-4 md:grid-cols-4">
+            <legend className="sr-only">Brand theme</legend>
+            {(Object.keys(THEMES) as BrandTheme[]).map((key) => (
+              <label key={key} className="grid min-w-0 cursor-pointer gap-2 rounded-2xl border border-stone-300 p-2 has-checked:border-brand-600 has-checked:outline-2 has-checked:outline-brand-600">
+                <span aria-hidden="true" data-theme={key} className="flex h-16 overflow-hidden rounded-xl border border-stone-200">
+                  <span className="flex-1 bg-brand-900" />
+                  <span className="flex-1 bg-brand-600" />
+                  <span className="flex-1 bg-canvas" />
+                  <span className="flex-1 bg-apricot" />
+                </span>
+                <span className="flex min-h-10 items-center gap-2 px-2 text-sm font-semibold">
+                  <input className="size-5 shrink-0" type="radio" name="theme" value={key}
+                    checked={(choice ?? current) === key}
+                    onChange={() => { setChoice(key); setSaved(null); }} />
+                  {THEMES[key]}
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <span role="status" className="text-sm text-stone-700">
+              {saved === 'theme' ? 'Saved. ' : ''}Active theme: {THEMES[current]}
+            </span>
+            <Button disabled={save.isPending || !choice || choice === current}
+              onClick={() => choice && saveSection('theme', { brand: { theme: choice } })}>
+              {save.isPending && save.variables.section === 'theme' ? 'Saving…' : 'Save theme'}
+            </Button>
+          </div>
+        </Section>
       )}
 
       <Section title="Branch" description="The name customers see, and the timezone for opening hours and reports.">

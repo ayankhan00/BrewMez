@@ -12,6 +12,7 @@ import { useOnline } from '../../lib/online';
 import { loadSession } from '../../lib/table';
 import { taxNote } from '../../lib/tax';
 import { ItemSheet } from './ItemSheet';
+import { MenuArt, productPhoto } from '../../components/MenuArt';
 import { PrivacyFooter, ScanScreen } from './ScanScreen';
 import type { CartLine } from './store';
 import { cartTotal, useCart } from './store';
@@ -146,10 +147,10 @@ export function CartPage() {
   }
 
   return (
-    <main className="receipt mx-auto min-h-full w-full max-w-2xl bg-white shadow-card pb-8">
+    <main className="receipt mx-auto w-full max-w-2xl bg-white ambient pb-8">
       {!online && <OfflineBanner />}
 
-      <header className="border-b border-stone-200 px-4 py-2">
+      <header className="border-b border-stone-200 px-4 pt-2 pb-4 sm:px-8 sm:pt-4 sm:pb-6">
         <div className="flex items-center justify-between gap-2">
           <Link to="/menu" className="-ml-2 inline-flex min-h-12 items-center gap-2 rounded-lg px-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
             <Icon name="back" />
@@ -179,7 +180,7 @@ export function CartPage() {
       ) : (
         <>
           {Boolean(error) && (
-            <div className="px-4 pt-4">
+            <div className="px-4 pt-4 sm:px-8">
               <Alert tone="error">
                 {error instanceof ApiError && error.code === 'order_cap_exceeded'
                   ? 'Orders this large need staff, please ask at the counter.'
@@ -205,7 +206,7 @@ export function CartPage() {
             </div>
           )}
 
-          <ul className="divide-y divide-stone-100 px-4">
+          <ul className="divide-y divide-stone-100 px-4 sm:px-8">
             {lines.map((line) => {
               const soldOut = lineHasSoldOut(line);
               const item = findItem(data, line.itemId);
@@ -215,7 +216,8 @@ export function CartPage() {
                   className={`py-4 ${soldOut ? 'rounded-md bg-red-50 px-2' : ''}`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
+                    {item && <MenuArt name={item.name} imageUrl={productPhoto(session.brand.name, item)} size="size-16 shrink-0 rounded-xl" />}
+                    <div className="min-w-0 flex-1 break-words">
                       <p className="text-base font-semibold text-stone-900">{line.itemName}</p>
                       <p className="text-sm text-stone-600">
                         {line.sizeName}
@@ -239,7 +241,7 @@ export function CartPage() {
                       >
                         <Icon name="minus" />
                       </button>
-                      <span className="w-7 text-center text-base font-semibold tabular-nums">{line.quantity}</span>
+                      <span className="w-8 text-center text-base font-semibold tabular-nums">{line.quantity}</span>
                       <button
                         type="button"
                         aria-label={`More ${line.itemName}`}
@@ -271,13 +273,13 @@ export function CartPage() {
             })}
           </ul>
 
-          <div className="border-t border-stone-200 px-4 pt-4">
+          <div className="border-t border-stone-200 px-4 pt-4 sm:px-8">
             <label className="text-base font-semibold text-stone-900" htmlFor="order-note">
               Order note
             </label>
             <textarea
               id="order-note"
-              className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-2 text-base"
+              className="ambient amb-surface light-well mt-2 block w-full rounded-xl px-4 py-2 text-base placeholder:text-stone-600"
               maxLength={300}
               rows={2}
               placeholder="Anything the staff should know?"
@@ -347,7 +349,7 @@ export function CartPage() {
           return item ? (
             <ItemSheet
               key={editLine.key}
-              item={item}
+              item={{ ...item, imageUrl: productPhoto(session.brand.name, item) }}
               editLine={editLine}
               orderingOpen={data.ordering.open}
               currency={data.currency}

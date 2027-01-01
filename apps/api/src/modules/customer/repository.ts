@@ -1,3 +1,4 @@
+import type { BrandTheme } from '@brewmez/shared';
 import type { OpeningHours, TaxRule } from '@brewmez/shared';
 import type { PoolClient } from 'pg';
 import { pool } from '../../db/pool.js';
@@ -11,6 +12,7 @@ export interface TableRow {
   timezone: string;
   orderingEnabled: boolean;
   brandName: string;
+  theme: BrandTheme;
   logoUrl: string | null;
   primaryColor: string;
   showPoweredBy: boolean;
@@ -36,7 +38,7 @@ export interface DeviceSessionRow extends TableRow {
 const TABLE_FIELDS = `
   t.id as "tableId", t.brand_id as "brandId", t.branch_id as "branchId", t.label as "tableLabel",
   br.name as "branchName", br.timezone, br.ordering_enabled as "orderingEnabled",
-  b.name as "brandName", b.logo_url as "logoUrl", b.primary_color as "primaryColor",
+  b.name as "brandName", b.theme, b.logo_url as "logoUrl", b.primary_color as "primaryColor",
   b.show_powered_by as "showPoweredBy", b.currency,
   coalesce(bs.device_idle_expiry_min, 60) as "deviceIdleExpiryMin",
   coalesce(bs.device_hard_expiry_min, 240) as "deviceHardExpiryMin",
@@ -284,6 +286,7 @@ export async function listMenuRows(brandId: string, branchId: string): Promise<M
 }
 
 export interface BranchMenuContext {
+  theme: BrandTheme;
   brandId: string;
   branchId: string;
   currency: string;
@@ -298,7 +301,7 @@ export async function findBranchMenuContext(
   branchId: string,
 ): Promise<BranchMenuContext | null> {
   const { rows } = await pool.query<BranchMenuContext>(
-    `select br.brand_id as "brandId", br.id as "branchId", t.currency,
+    `select br.brand_id as "brandId", br.id as "branchId", t.theme, t.currency,
        br.ordering_enabled as "orderingEnabled", bs.opening_hours as "openingHours",
        br.timezone
      from branches br
