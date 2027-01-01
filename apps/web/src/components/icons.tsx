@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 
 const PATHS = {
+  kitchen: <path d="M3 17a9 9 0 0 1 18 0H3zm-1 3h20M12 8V5m-2 0h4" />,
+  grid: <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />,
+  list: <path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13" />,
   cup: (
     <>
       <path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" />

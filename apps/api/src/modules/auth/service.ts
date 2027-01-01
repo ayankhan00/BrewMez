@@ -23,7 +23,7 @@ function toSession(user: StaffRecord, branches: BranchRef[]): AuthSession {
       role: user.role,
       mustChangePassword: user.mustChangePassword,
     },
-    brand: { id: user.brandId, name: user.brandName },
+    brand: { id: user.brandId, name: user.brandName, theme: user.theme },
     branches,
   };
 }

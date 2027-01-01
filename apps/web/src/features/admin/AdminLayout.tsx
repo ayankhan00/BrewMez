@@ -5,6 +5,7 @@ import { ChangePasswordScreen } from '../../components/ChangePasswordScreen';
 import { Icon } from '../../components/icons';
 import { Button, Loading } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
+import { useTheme } from '../../lib/theme';
 import { useMe } from '../../lib/session';
 
 // A8 (Audit) arrives with its own chunk.
@@ -20,6 +21,7 @@ const NAV = [
 
 export function AdminLayout() {
   const me = useMe();
+  useTheme(me.data?.brand.theme);
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -48,25 +50,32 @@ export function AdminLayout() {
   if (me.data.user.mustChangePassword) return <ChangePasswordScreen />;
 
   return (
-    <div className="flex min-h-full flex-col lg:flex-row">
-      <aside className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-brand-900 bg-brand-900 p-4 lg:items-stretch lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0">
+    <div className="workspace flex min-h-full flex-col lg:flex-row">
+      <aside className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-brand-900 ambient glass-surface glass-forest p-4 lg:items-stretch lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0">
         <div className="min-w-0 lg:mb-4 lg:border-b lg:border-white/15 lg:pb-6">
-          <p className="flex items-center gap-2 font-display text-xl font-semibold tracking-tight text-white">
-            <Icon name="cup" className="h-6 w-6 text-apricot" />
+          <p className="workspace-label text-apricot">Administration</p>
+          <p className="mt-2 flex items-center gap-2 font-display text-xl font-semibold tracking-tight text-white">
+            <Icon name="cup" className="size-6 text-apricot" />
             <span className="truncate">{me.data.brand.name}</span></p>
-          <p className="mt-2 truncate text-sm font-medium text-brand-100">{me.data.user.name}</p>
-          <p className="hidden text-xs text-brand-200 capitalize lg:block">{me.data.user.role}</p>
         </div>
+        <select
+          className="col-span-2 row-start-2 min-h-12 w-full rounded-xl border border-white/20 ambient glass-inset bg-brand-800 px-4 text-base font-semibold text-white lg:hidden"
+          aria-label="Admin screens"
+          value={NAV.find(entry => location.pathname.startsWith(entry.to))?.to}
+          onChange={event => navigate(event.target.value)}
+        >
+          {NAV.map(entry => <option key={entry.to} value={entry.to}>{entry.label}</option>)}
+        </select>
         <ScreenNav
           aria-label="Admin screens"
-          className="no-scrollbar col-span-2 row-start-2 -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:mb-4 lg:flex-col lg:px-0"
+          className="mb-4 hidden flex-col gap-2 lg:flex"
         >
           {NAV.map((entry) => (
             <NavLink
               key={entry.to}
               to={entry.to}
               className={({ isActive }) =>
-                `flex min-h-12 shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-medium transition ${isActive ? 'bg-apricot text-brand-900' : 'text-brand-50 hover:bg-brand-800'}`
+                `flex min-h-12 shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-medium transition ${isActive ? 'ambient glass-inset bg-apricot text-brand-900' : 'text-brand-50 hover:bg-brand-800'}`
               }
             >
               <Icon name={entry.icon} />
@@ -74,7 +83,14 @@ export function AdminLayout() {
             </NavLink>
           ))}
         </ScreenNav>
-        <div className="lg:mt-auto">
+        <div className="lg:mt-auto lg:border-t lg:border-white/15 lg:pt-4">
+          <div className="mb-4 hidden items-center gap-2 lg:flex">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-700 font-display text-xl text-apricot">{me.data.user.name.slice(0, 1)}</span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-white">{me.data.user.name}</p>
+              <p className="text-xs text-brand-200 capitalize">{me.data.user.role}</p>
+            </div>
+          </div>
           <Button
             variant="secondary"
             className="w-full"
@@ -87,7 +103,7 @@ export function AdminLayout() {
         </div>
       </aside>
       <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 p-4 lg:p-8">
-        <Outlet />
+        <Outlet context={me.data.brand.name} />
       </main>
     </div>
   );

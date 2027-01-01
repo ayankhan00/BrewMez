@@ -195,11 +195,21 @@
                   },
                   "name": {
                     "type": "string"
+                  },
+                  "theme": {
+                    "type": "string",
+                    "enum": [
+                      "forest",
+                      "espresso",
+                      "coast",
+                      "night"
+                    ]
                   }
                 },
                 "required": [
                   "id",
-                  "name"
+                  "name",
+                  "theme"
                 ]
               },
               "branches": {
@@ -1924,6 +1934,15 @@
           "data": {
             "type": "object",
             "properties": {
+              "theme": {
+                "type": "string",
+                "enum": [
+                  "forest",
+                  "espresso",
+                  "coast",
+                  "night"
+                ]
+              },
               "currency": {
                 "type": "string"
               },
@@ -2096,6 +2115,7 @@
               }
             },
             "required": [
+              "theme",
               "currency",
               "ordering",
               "categories"
@@ -5846,6 +5866,15 @@
               "name": {
                 "type": "string"
               },
+              "theme": {
+                "type": "string",
+                "enum": [
+                  "forest",
+                  "espresso",
+                  "coast",
+                  "night"
+                ]
+              },
               "primaryColor": {
                 "type": "string"
               },
@@ -5862,6 +5891,7 @@
             "required": [
               "id",
               "name",
+              "theme",
               "primaryColor",
               "logoUrl",
               "showPoweredBy"
@@ -6122,6 +6152,15 @@
                   "name": {
                     "type": "string"
                   },
+                  "theme": {
+                    "type": "string",
+                    "enum": [
+                      "forest",
+                      "espresso",
+                      "coast",
+                      "night"
+                    ]
+                  },
                   "primaryColor": {
                     "type": "string"
                   },
@@ -6138,6 +6177,7 @@
                 "required": [
                   "id",
                   "name",
+                  "theme",
                   "primaryColor",
                   "logoUrl",
                   "showPoweredBy"
@@ -6389,6 +6429,15 @@
           "brand": {
             "type": "object",
             "properties": {
+              "theme": {
+                "type": "string",
+                "enum": [
+                  "forest",
+                  "espresso",
+                  "coast",
+                  "night"
+                ]
+              },
               "primaryColor": {
                 "type": "string",
                 "pattern": "^#[0-9a-fA-F]{6}$"
@@ -6696,7 +6745,8 @@
                     },
                     "brand": {
                       "id": "3a2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
-                      "name": "Pulse Coffee"
+                      "name": "Pulse Coffee",
+                      "theme": "forest"
                     },
                     "branches": [
                       {
@@ -6854,7 +6904,8 @@
                     },
                     "brand": {
                       "id": "3a2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
-                      "name": "Pulse Coffee"
+                      "name": "Pulse Coffee",
+                      "theme": "forest"
                     },
                     "branches": [
                       {
@@ -9007,6 +9058,7 @@
                       "reason": "none",
                       "message": ""
                     },
+                    "theme": "forest",
                     "categories": [
                       {
                         "id": "0b6f7a8c-1d2e-4f30-9a4b-5c6d7e8f9a0b",
@@ -10451,6 +10503,7 @@
                       "reason": "none",
                       "message": ""
                     },
+                    "theme": "forest",
                     "categories": [
                       {
                         "id": "0b6f7a8c-1d2e-4f30-9a4b-5c6d7e8f9a0b",
@@ -12628,6 +12681,7 @@
                     "brand": {
                       "id": "3a2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
                       "name": "Pulse Coffee",
+                      "theme": "forest",
                       "primaryColor": "#1f2937",
                       "logoUrl": null,
                       "showPoweredBy": true
@@ -12745,6 +12799,7 @@
                     "brand": {
                       "id": "3a2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
                       "name": "Pulse Coffee",
+                      "theme": "forest",
                       "primaryColor": "#1f2937",
                       "logoUrl": null,
                       "showPoweredBy": true

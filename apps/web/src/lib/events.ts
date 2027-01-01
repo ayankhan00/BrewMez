@@ -69,6 +69,11 @@ function createStream(
         setUnstable(true);
       }
     };
+    if (path === '/api/s/events') {
+      current.addEventListener('menu.changed', () => {
+        void queryClient.invalidateQueries({ queryKey: ['me'] });
+      });
+    }
     for (const event of EVENT_NAMES) current.addEventListener(event, refresh);
   };
 

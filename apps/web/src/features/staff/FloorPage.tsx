@@ -16,6 +16,7 @@ import { useStaffEvents } from '../../lib/events';
 import { useOnline } from '../../lib/online';
 import { useMe } from '../../lib/session';
 import { playChime, soundUnlocked } from '../../lib/sound';
+import { ProductImage } from '../../components/ProductImage';
 
 const REASON_LABEL = REJECT_REASONS;
 const REASON_KEYS = Object.keys(REJECT_REASONS) as RejectOrderRequest['reason'][];
@@ -47,6 +48,7 @@ export function FloorPage() {
   const [rejecting, setRejecting] = useState<FloorPendingOrder | null>(null);
   const [blocking, setBlocking] = useState<FloorPendingOrder | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
+  const [occupiedOnly, setOccupiedOnly] = useState(false);
   const [reason, setReason] = useState<RejectOrderRequest['reason']>('table_empty');
   const [note, setNote] = useState('');
   const [blockReason, setBlockReason] = useState('');
@@ -150,6 +152,7 @@ export function FloorPage() {
   }
 
   const data = floor.data;
+  const occupied = data.tables.filter(table => table.state !== 'empty');
   const busy = accept.isPending || reject.isPending || block.isPending || ordering.isPending || serving.isPending || reopen.isPending;
 
   return (
@@ -189,7 +192,15 @@ export function FloorPage() {
         </div>
       </div>
 
-      <Section title={`Pending approvals (${data.pending.length})`}>
+      <nav aria-label="Floor overview" className="floor-jumps grid grid-cols-3 gap-2 sm:gap-4">
+        <a className="ambient amb-fillet" href="#approvals"><strong>{data.pending.length}</strong>Pending</a>
+        <a className="ambient amb-fillet" href="#tables"><strong>{occupied.length}/{data.tables.length}</strong>In use</a>
+        <a className="ambient amb-fillet" href="#ready" data-ready={data.readyTickets.length > 0}>
+          <strong>{data.readyTickets.length}</strong>Ready
+        </a>
+      </nav>
+
+      <Section id="approvals" title={`Pending approvals (${data.pending.length})`}>
         {data.pending.length === 0 ? (
           <EmptyState>No orders waiting.</EmptyState>
         ) : (
@@ -217,10 +228,14 @@ export function FloorPage() {
                       {order.minutesWaiting} min waiting · {order.deviceLabel} ·{' '}
                       {order.paymentPref === 'table' ? 'Pay at table' : 'Pay at counter'}
                     </p>
-                    <ul className="mt-2 text-base text-stone-800">
+                    <ul className="mt-4 space-y-2 text-base text-stone-800">
                       {order.items.slice(0, 3).map((line) => (
-                        <li key={line.id}>
-                          {line.quantity}× {line.itemName} ({line.sizeName})
+                        <li key={line.id} className="flex items-center gap-2">
+                          <ProductImage name={line.itemName} />
+                          <span className="min-w-0 break-words">
+                            <strong>{line.quantity}× {line.itemName}</strong>
+                            <span className="block text-sm text-stone-600">{line.sizeName}</span>
+                          </span>
                         </li>
                       ))}
                       {order.items.length > 3 && (
@@ -283,12 +298,20 @@ export function FloorPage() {
         )}
       </Section>
 
-      <Section title="Tables">
+      <Section id="tables" title="Tables" actions={
+        <label className="flex min-h-12 cursor-pointer items-center gap-2 text-sm font-medium">
+          <input type="checkbox" checked={occupiedOnly} className="size-5"
+            onChange={event => setOccupiedOnly(event.target.checked)} />
+          Hide empty
+        </label>
+      }>
         {data.tables.length === 0 ? (
           <EmptyState>No tables yet.</EmptyState>
+        ) : occupiedOnly && !occupied.length ? (
+          <EmptyState>All tables are empty.</EmptyState>
         ) : (
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-            {data.tables.map((table) => (
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {(occupiedOnly ? occupied : data.tables).map((table) => (
               <li
                 key={table.id}
                 className={`overflow-hidden rounded-xl border ${
@@ -297,8 +320,8 @@ export function FloorPage() {
                     : table.state === 'ready'
                       ? 'border-amber-400 bg-amber-50'
                       : table.state === 'occupied'
-                        ? 'border-brand-300 bg-white shadow-card'
-                        : 'border-stone-200 bg-stone-50'
+                        ? 'border-brand-300 bg-brand-50 ambient'
+                        : 'border-dashed border-stone-300 bg-stone-50'
                 }`}
               >
                 {table.state === 'empty' ? (
@@ -355,7 +378,7 @@ export function FloorPage() {
         </Section>
       )}
 
-      <Section title={`Ready to serve (${data.readyTickets.length})`}>
+      <Section id="ready" title={`Ready to serve (${data.readyTickets.length})`}>
         {data.readyTickets.length === 0 ? (
           <EmptyState>Nothing ready right now.</EmptyState>
         ) : (
@@ -567,8 +590,9 @@ function ViewOrderDialog({
           <p className="font-semibold text-stone-900">{order.data.shortCode}</p>
           <ul className="space-y-2">
             {order.data.items.map((line) => (
-              <li key={line.id} className="flex justify-between gap-2">
-                <span>
+              <li key={line.id} className="flex items-start gap-2">
+                <ProductImage name={line.itemName} />
+                <span className="min-w-0 flex-1 break-words">
                   {line.quantity}× {line.itemName} ({line.sizeName}){line.options.length > 0 && ` · ${line.options.map((option) => option.name).join(', ')}`}
                   {line.note && <span className="block text-xs text-stone-600">{line.note}</span>}
                 </span>

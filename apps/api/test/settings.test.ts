@@ -20,6 +20,24 @@ function patchSettings(tenant: Tenant, body: Record<string, unknown>) {
 }
 
 describe('branch settings', () => {
+  it('persists a validated theme per brand and refuses manager writes atomically', async () => {
+    const owner = await createTenant('owner');
+    const manager = await createTenant('manager');
+    const read = async (tenant: Tenant) =>
+      (await tenant.agent.get('/api/a/branch-settings')).body.data.brand.theme;
+    expect(await read(owner)).toBe('forest');
+    expect((await patchSettings(owner, { brand: { theme: 'espresso' } })).status).toBe(200);
+    expect((await patchSettings(owner, { brand: { theme: 'invalid' } })).status).toBe(400);
+    expect(await read(owner)).toBe('espresso');
+    expect((await owner.agent.get('/api/s/auth/me')).body.data.brand.theme).toBe('espresso');
+    expect((await owner.agent.get('/api/s/menu')).body.data.theme).toBe('espresso');
+    expect((await patchSettings(manager, {
+      brand: { theme: 'night' }, branch: { name: 'Should not change' },
+    })).status).toBe(403);
+    expect(await read(manager)).toBe('forest');
+    expect((await manager.agent.get('/api/a/branch-settings')).body.data.branch.name).toBe('Test Branch');
+  });
+
   it('requires settings.other', async () => {
     expect((await request(app).get('/api/a/branch-settings')).status).toBe(401);
 

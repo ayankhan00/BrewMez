@@ -1,3 +1,4 @@
+import { ProductImage } from '../../../components/ProductImage';
 import type { Category, MenuItem, OptionGroup } from '@brewmez/shared';
 import { formatMoney } from '@brewmez/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -42,11 +43,14 @@ export function ItemEditorPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <Link to="/admin/menu" className="text-sm text-stone-600 hover:underline">
-          ← Menu
-        </Link>
-        <h1 className="mt-2 page-title">{item.data.name}</h1>
+      <div className="flex items-center gap-4 rounded-3xl bg-brand-900 p-4 text-white sm:p-6">
+        <ProductImage name={item.data.name} imageUrl={item.data.imageUrl} size="size-20 sm:size-32" />
+        <div className="min-w-0">
+          <Link to="/admin/menu" className="text-sm font-semibold text-apricot hover:underline">
+            ← Menu
+          </Link>
+          <h1 className="mt-2 font-display text-2xl font-semibold break-words sm:text-4xl">{item.data.name}</h1>
+        </div>
       </div>
 
       <DetailsSection item={item.data} categories={categories.data} />
@@ -123,7 +127,7 @@ function DetailsSection({ item, categories }: { item: MenuItem; categories: Cate
             value={form.imageUrl}
             onChange={(event) => setForm({ ...form, imageUrl: event.target.value })}
             error={field.imageUrl?.[0]}
-            hint="Plain URL for now; upload comes later."
+            hint="Use an HTTPS link to override the default menu image."
           />
         </div>
       </div>

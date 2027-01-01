@@ -115,7 +115,7 @@ function buildMenu(
   rows: repository.MenuRows,
   context: Pick<
     repository.DeviceSessionRow,
-    'currency' | 'orderingEnabled' | 'openingHours' | 'timezone'
+    'theme' | 'currency' | 'orderingEnabled' | 'openingHours' | 'timezone'
   >,
 ): CustomerMenu {
   const sizesByItem = groupBy(rows.sizes, (row) => row.itemId);
@@ -170,6 +170,7 @@ function buildMenu(
   }
 
   return {
+    theme: context.theme,
     currency: context.currency,
     ordering: getOrderingState({
       orderingEnabled: context.orderingEnabled,

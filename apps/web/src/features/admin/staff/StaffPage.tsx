@@ -97,7 +97,7 @@ export function StaffPage() {
       {users.data.length === 0 ? (
         <EmptyState>No staff accounts yet.</EmptyState>
       ) : (
-        <div className="staff-directory overflow-x-auto rounded-lg border border-stone-200 bg-white">
+        <div className="staff-directory ambient overflow-x-auto rounded-2xl border border-stone-200 bg-white">
           <table className="w-full text-left text-sm">
             <thead className="bg-stone-50 text-xs tracking-wide text-stone-600 uppercase">
               <tr>
@@ -126,7 +126,7 @@ export function StaffPage() {
                     <td className="px-4 py-2">
                       <select
                         aria-label={`Role for ${user.name}`}
-                        className="min-h-12 rounded-md border border-stone-300 px-2 py-2 text-sm disabled:bg-stone-100"
+                        className="ambient amb-surface light-well min-h-12 w-full min-w-0 rounded-xl px-2 py-2 text-base xl:text-sm disabled:bg-stone-100"
                         value={user.role}
                         disabled={locked || self || updateStaff.isPending}
                         onChange={(event) =>
@@ -143,7 +143,7 @@ export function StaffPage() {
                       </select>
                     </td>
                     <td className="px-4 py-2">
-                      <span className="mr-2 sm:hidden">Active</span>
+                      <span className="mr-2 xl:hidden">Active</span>
                       <Toggle
                         checked={user.active}
                         label=""
@@ -154,7 +154,7 @@ export function StaffPage() {
                       />
                     </td>
                     <td className="px-4 py-2 text-stone-600">
-                      <span className="sm:hidden">Last login: </span>{user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : 'Never'}
+                      <span className="xl:hidden">Last login: </span>{user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : 'Never'}
                     </td>
                     <td className="px-4 py-2">
                       <div className="flex flex-wrap justify-end gap-2">

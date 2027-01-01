@@ -1,3 +1,4 @@
+import { MenuArt, productPhoto } from '../../components/MenuArt';
 import type { CustomerBill, PaymentPref } from '@brewmez/shared';
 import { formatMoney } from '@brewmez/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -56,10 +57,10 @@ export function BillPage() {
   const prefs = [...new Set(data.orders.map((order) => order.paymentPref))];
 
   return (
-    <main className="receipt mx-auto min-h-full w-full max-w-2xl bg-white shadow-card pb-8">
+    <main className="receipt mx-auto w-full max-w-2xl bg-white ambient pb-8">
       {!online && <OfflineBanner />}
       {unstable && <UnstableBanner />}
-      <header className="border-b border-stone-200 px-4 py-2">
+      <header className="border-b border-stone-200 px-4 pt-2 pb-4 sm:px-8 sm:pt-4 sm:pb-6">
         <Link to="/orders" className="-ml-2 inline-flex min-h-12 items-center gap-2 rounded-lg px-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
           <Icon name="back" />
           Back to orders
@@ -73,10 +74,10 @@ export function BillPage() {
           <EmptyState>The bill is only available after staff accept an order.</EmptyState>
         </div>
       ) : (
-        <section className="px-4 py-4">
+        <section className="px-4 py-4 sm:px-8">
           <ul className="space-y-4">
             {data.orders.map((order) => (
-              <li key={order.id} className="rounded-xl border border-stone-200 p-4 shadow-card">
+              <li key={order.id} className="rounded-xl border border-stone-200 p-4 ambient">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-stone-900">{order.shortCode}</span>
                   <span className="text-sm text-stone-900">
@@ -87,7 +88,8 @@ export function BillPage() {
                   {order.items.map((line) => (
                     <li key={line.id} className="py-2">
                       <div className="flex items-start justify-between gap-2">
-                        <div>
+                        <MenuArt name={line.itemName} imageUrl={productPhoto(session.brand.name, { name: line.itemName, imageUrl: null })} size="size-12 shrink-0 rounded-xl" />
+                        <div className="min-w-0 flex-1 break-words">
                           <p
                             className={
                               line.voided

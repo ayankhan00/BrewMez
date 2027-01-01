@@ -54,7 +54,7 @@ authRouter.get('/me', authenticate, (req, res) => {
       role: staff.role,
       mustChangePassword: staff.mustChangePassword,
     },
-    brand: { id: staff.brandId, name: staff.brandName },
+    brand: { id: staff.brandId, name: staff.brandName, theme: staff.theme },
     branches: staff.branches,
   };
   res.json({ data: session });

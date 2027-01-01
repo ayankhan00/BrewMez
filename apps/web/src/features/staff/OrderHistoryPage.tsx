@@ -1,3 +1,4 @@
+import { ProductImage } from '../../components/ProductImage';
 import type { Order, OrderHistory, StaffOrderDetail } from '@brewmez/shared';
 import { formatMoney, ORDER_STATUSES } from '@brewmez/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -68,14 +69,14 @@ export function OrderHistoryPage({ mode }: { mode: 'staff' | 'admin' }) {
       <Section
         pageHeading
         title="Order history"
-        description="Today by default. Search by code or table, then narrow by date and status."
+        description="Search by order code or table. Showing today by default."
         actions={
           <Button variant="secondary" onClick={() => void history.refetch()}>
             Refresh
           </Button>
         }
       >
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className={mode === 'admin' ? 'grid gap-4 sm:grid-cols-2 xl:grid-cols-4' : 'grid gap-4 sm:grid-cols-3'}>
           {mode === 'admin' ? (
             <>
               <Input
@@ -148,7 +149,7 @@ export function OrderHistoryPage({ mode }: { mode: 'staff' | 'admin' }) {
               <li key={order.id}>
                 <Link
                   to={`${detailBase}/${order.id}`}
-                  className="flex flex-wrap items-center justify-between gap-2 py-2"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-2 py-4 transition hover:bg-brand-50"
                 >
                   <div>
                     <p className="text-sm font-medium text-stone-900">
@@ -160,7 +161,7 @@ export function OrderHistoryPage({ mode }: { mode: 'staff' | 'admin' }) {
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="rounded-full bg-stone-100 px-2 py-2 text-xs text-stone-700">
+                    <span className="order-state" data-status={order.status}>
                       {STATUS_LABEL[order.status]}
                     </span>
                     <p className="mt-2 text-sm font-medium text-stone-900">
@@ -235,8 +236,9 @@ export function OrderDetailPage({ backTo }: { backTo: string }) {
       <Section title="Lines">
         <ul className="divide-y divide-stone-100">
           {data.items.map((line) => (
-            <li key={line.id} className="flex items-start justify-between gap-2 py-2">
-              <div>
+            <li key={line.id} className="flex items-start gap-2 py-4">
+              <ProductImage name={line.itemName} size="size-12 sm:size-16" />
+              <div className="min-w-0 flex-1 break-words">
                 <p
                   className={
                     line.voided

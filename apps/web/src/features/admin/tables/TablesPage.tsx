@@ -157,7 +157,7 @@ export function TablesPage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {tables.data.map((table) => (
-            <div key={table.id} className="min-w-0 rounded-xl border border-stone-200 bg-white p-4 shadow-card">
+            <div key={table.id} className="min-w-0 rounded-xl border border-stone-200 bg-white p-4 ambient">
               {renaming?.id === table.id ? (
                 <form
                   className="flex flex-wrap items-end gap-2"

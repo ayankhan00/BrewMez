@@ -1,3 +1,4 @@
+import { ProductImage } from '../../components/ProductImage';
 import type { ItemAvailability, OptionAvailability } from '@brewmez/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -17,6 +18,7 @@ export function AvailabilityPanel() {
   const queryClient = useQueryClient();
   const { unstable } = useStaffEvents();
   const [q, setQ] = useState('');
+  const [soldOutOnly, setSoldOutOnly] = useState(false);
   const [actionError, setActionError] = useState<unknown>(null);
 
   const availability = useQuery({
@@ -37,12 +39,14 @@ export function AvailabilityPanel() {
 
   const byCategory = new Map<string, ItemAvailability[]>();
   for (const item of availability.data?.items ?? []) {
+    if (soldOutOnly && item.available) continue;
     const list = byCategory.get(item.categoryName);
     if (list) list.push(item);
     else byCategory.set(item.categoryName, [item]);
   }
   const byGroup = new Map<string, OptionAvailability[]>();
   for (const option of availability.data?.options ?? []) {
+    if (soldOutOnly && option.available) continue;
     const list = byGroup.get(option.groupName);
     if (list) list.push(option);
     else byGroup.set(option.groupName, [option]);
@@ -52,24 +56,32 @@ export function AvailabilityPanel() {
     <div className="space-y-4">
       {!online && <Alert tone="warning">You are offline. Switching is disabled.</Alert>}
       {Boolean(actionError) && <Alert tone="error">{errorMessage(actionError)}</Alert>}
-      <input
-        type="search"
-        value={q}
-        onChange={(event) => setQ(event.target.value)}
-        placeholder="Search items and options"
-        className="min-h-14 w-full rounded-md border border-stone-300 px-4 text-sm"
-      />
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          type="search"
+          value={q}
+          onChange={(event) => setQ(event.target.value)}
+          aria-label="Search items and options"
+          placeholder="Search items and options"
+          className="min-h-12 min-w-0 flex-1 basis-56 rounded-xl border border-stone-300 bg-white px-4"
+        />
+        <button type="button" aria-pressed={soldOutOnly} onClick={() => setSoldOutOnly(value => !value)}
+          className="min-h-12 rounded-xl border border-stone-300 bg-white px-4 text-sm font-semibold aria-pressed:bg-brand-800 aria-pressed:text-white">
+          Sold out only
+        </button>
+      </div>
 
       {availability.isPending && <Loading label="Loading the menu" />}
       {availability.isError && <Alert tone="error">{errorMessage(availability.error)}</Alert>}
 
       {[...byCategory].map(([category, items]) => (
-        <section key={category}>
-          <h3 className="text-sm font-semibold text-stone-900">{category}</h3>
+        <section key={category} className="rounded-2xl border border-stone-200 bg-white p-4 ambient">
+          <h3 className="font-display text-xl font-semibold text-stone-900">{category}</h3>
           <ul className="mt-2 divide-y divide-stone-100">
             {items.map((item) => (
               <li key={item.id} className="flex items-center justify-between gap-2 py-2">
-                <span className="text-sm text-stone-800">
+                <ProductImage name={item.name} />
+                <span className="min-w-0 flex-1 text-sm font-semibold break-words text-stone-800">
                   {item.name}
                   {!item.active && <span className="ml-2 text-xs text-stone-600">Retired</span>}
                 </span>
@@ -86,7 +98,7 @@ export function AvailabilityPanel() {
       ))}
 
       {[...byGroup].map(([group, options]) => (
-        <section key={group}>
+        <section key={group} className="rounded-2xl border border-stone-200 bg-white p-4 ambient">
           <h3 className="text-sm font-semibold text-stone-900">{group}</h3>
           <ul className="mt-2 divide-y divide-stone-100">
             {options.map((option) => (
@@ -110,7 +122,7 @@ export function AvailabilityPanel() {
       ))}
 
       {(byCategory.size === 0 && byGroup.size === 0 && availability.isSuccess) && (
-        <p className="text-sm text-stone-600">Nothing matches that search.</p>
+        <p className="text-sm text-stone-600">{soldOutOnly && !q ? 'No items or options are sold out.' : 'Nothing matches that search.'}</p>
       )}
     </div>
   );

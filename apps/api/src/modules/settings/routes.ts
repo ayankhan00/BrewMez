@@ -21,6 +21,9 @@ const SECURITY_SETTINGS = [
 ] as const;
 
 function assertSecurityFields(req: Request, patch: UpdateBranchSettingsRequest): void {
+  if (patch.brand?.theme !== undefined && req.staff!.role !== 'owner') {
+    throw new ApiError('forbidden', 'Only the owner can change the theme');
+  }
   if (can(req.staff!.role, 'settings.security')) return;
   const touchesSettings =
     patch.settings !== undefined && SECURITY_SETTINGS.some((field) => patch.settings![field] !== undefined);

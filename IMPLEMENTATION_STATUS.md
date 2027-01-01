@@ -4,6 +4,34 @@ Last updated: 2026-12-24 · Current chunk: 11 repo work complete, deploy and dry
 
 ## Done
 
+### 2027-01-01 · Staff and admin panels
+
+Applied the café design to the service and management screens. Added product imagery to
+order creation, drafts, floor approvals, preparation tickets, bills, availability, catalog
+management, option links, order details and top sellers. Catalog photos take precedence
+when available. Name-only records use Pulse images or illustration fallbacks.
+Added table and category controls for phones, sold-out filtering and report shortcuts.
+Verified 96 captures across four widths, seven persistent browser tests, 199 automated
+tests, typecheck, OpenAPI and production build. Updated the running LAN preview assets
+without resetting its data. Physical pilot and deployment remain pending.
+
+### 2027-01-01 · Customer menu photography
+
+Added 76 distinct generated product images for Pulse Coffee, used when the café has no
+configured image. Added a responsive photo grid and compact list, with matching images
+on the item sheet and in the cart. Verified all 76 images on the live LAN demo and
+checked widths of 320, 390, 768 and 1440px. All 199 automated tests, six browser tests,
+typecheck, OpenAPI and production build passed. Product depictions are illustrative.
+
+### 2027-01-01 · Café navigation and ordering refinements
+
+Updated customer photography, menu browsing, cart quantities and item controls, staff floor
+shortcuts and table filtering, admin mobile navigation, category management and report graphics.
+Reviewed 124 captures across four widths. Three pilot flows passed and both new mobile tests
+passed three consecutive times. Typecheck, build, OpenAPI and 199 tests passed after correcting
+the order-code test's expected business date to use the existing 04:00 cutoff. No change to
+production numbering. Physical pilot and deployment remain pending.
+
 ### 2026-12-31 · Modern café redesign
 
 Introduced a forest and cream palette, locally bundled Fraunces and DM Sans, illustrated

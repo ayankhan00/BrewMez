@@ -546,7 +546,8 @@ describe('POST /api/c/orders: the 7.2 pipeline', () => {
     const cookie = await startSession(shop.qrToken);
 
     const expected = await testPool.query<{ businessDate: string }>(
-      `select (((now() at time zone 'Asia/Karachi') - interval '0 hours')::date)::text as "businessDate"`,
+      // A shop without branch settings uses the default 04:00 local cutoff.
+      `select (((now() at time zone 'Asia/Karachi') - interval '4 hours')::date)::text as "businessDate"`,
     );
     const businessDate = expected.rows[0]!.businessDate;
     const yesterday = await testPool.query<{ d: string }>(

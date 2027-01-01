@@ -35,6 +35,9 @@ export const changePasswordRequestSchema = z
   })
   .strict();
 
+export const brandThemeSchema = z.enum(['forest', 'espresso', 'coast', 'night']);
+export type BrandTheme = z.infer<typeof brandThemeSchema>;
+
 export const authSessionSchema = z.object({
   user: z.object({
     id: z.uuid(),
@@ -43,7 +46,7 @@ export const authSessionSchema = z.object({
     role: z.enum(STAFF_ROLES),
     mustChangePassword: z.boolean(),
   }),
-  brand: z.object({ id: z.uuid(), name: z.string() }),
+  brand: z.object({ id: z.uuid(), name: z.string(), theme: brandThemeSchema }),
   branches: z.array(z.object({ id: z.uuid(), name: z.string() })),
 });
 
@@ -330,6 +333,7 @@ export const customerCategorySchema = z.object({
 });
 
 export const customerMenuSchema = z.object({
+  theme: brandThemeSchema,
   currency: z.string(),
   ordering: orderingStateSchema,
   categories: z.array(customerCategorySchema),
@@ -626,6 +630,7 @@ export const branchSettingsSchema = z.object({
   brand: z.object({
     id: z.uuid(),
     name: z.string(),
+    theme: brandThemeSchema,
     primaryColor: z.string(),
     logoUrl: z.string().nullable(),
     showPoweredBy: z.boolean(),
@@ -660,6 +665,7 @@ export const updateBranchSettingsRequestSchema = z
       .optional(),
     brand: z
       .object({
+        theme: brandThemeSchema,
         primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a hex colour like #1f2937'),
         logoUrl: z.url().max(2048).nullable(),
         showPoweredBy: z.boolean(),

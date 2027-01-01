@@ -101,7 +101,7 @@ const sessionExample = {
       role: 'owner',
       mustChangePassword: false,
     },
-    brand: { id: '3a2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d', name: 'Pulse Coffee' },
+    brand: { id: '3a2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d', name: 'Pulse Coffee', theme: 'forest' },
     branches: [{ id: '5e4f3a2b-1c0d-4e8f-9a7b-6c5d4e3f2a1b', name: 'Pulse Gulberg' }],
   },
 };
@@ -785,6 +785,7 @@ export function buildOpenApiDocument() {
   const customerMenuExample = {
     currency: 'PKR',
     ordering: { open: true, reason: 'none', message: '' },
+    theme: 'forest',
     categories: [
       {
         id: categoryExample.id,
@@ -1813,6 +1814,7 @@ export function buildOpenApiDocument() {
     brand: {
       id: '3a2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d',
       name: 'Pulse Coffee',
+      theme: 'forest',
       primaryColor: '#1f2937',
       logoUrl: null,
       showPoweredBy: true,

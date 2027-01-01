@@ -1,12 +1,26 @@
 import { useState } from 'react';
 
+// Vite resolves these to hashed URLs. Only the URL strings enter the bundle.
+const pulsePhotos = import.meta.glob<string>('../pulse-menu/*.jpg', {
+  eager: true, query: '?url', import: 'default',
+});
+
+export function productPhoto(brand: string, item: { name: string; imageUrl: string | null }) {
+  if (item.imageUrl || brand !== 'Pulse Coffee') return item.imageUrl;
+  const key = item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return pulsePhotos[`../pulse-menu/${key}.jpg`] ?? null;
+}
+
 /** A category illustration keeps menu rows aligned when the café has no product photo. */
-export function MenuArt({ name, imageUrl }: { name: string; imageUrl: string | null }) {
-  const [failed, setFailed] = useState(false);
-  const size = 'size-16 shrink-0 rounded-2xl sm:size-20';
-  if (imageUrl && !failed) {
-    return <img alt="" loading="lazy" src={imageUrl} onError={() => setFailed(true)}
-      className={size + ' object-cover'} />;
+export function MenuArt({ name, imageUrl, size = 'size-16 shrink-0 rounded-2xl sm:size-20' }: {
+  name: string;
+  imageUrl: string | null;
+  size?: string;
+}) {
+  const [failed, setFailed] = useState<string | null>(null);
+  if (imageUrl && imageUrl !== failed) {
+    return <img alt="" loading="lazy" decoding="async" src={imageUrl} onError={() => setFailed(imageUrl)}
+      className={size + ' bg-stone-100 object-cover'} />;
   }
   const iced = /iced|cold|juice|shake|lemonade|smoothie/i.test(name);
   const food = /cake|sandwich|salad|burger|bread|egg|croissant|dessert|toast|waffle|pastr|cookie|fries|brownie|breakfast/i.test(name);

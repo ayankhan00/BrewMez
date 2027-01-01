@@ -30,7 +30,7 @@ export function LoginPage() {
   return (
     <main className="welcome flex min-h-full items-center justify-center p-4">
       <form
-        className="w-full max-w-md space-y-6 rounded-3xl border border-stone-200 bg-white p-6 shadow-card sm:p-8"
+        className="w-full max-w-md space-y-6 rounded-3xl border border-stone-200 bg-white p-6 ambient sm:p-8"
         onSubmit={(event) => {
           event.preventDefault();
           login.mutate();

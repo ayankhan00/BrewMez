@@ -2,7 +2,10 @@ import type { CustomerItem, CustomerMenu, Floor, Order, PaymentPref } from '@bre
 import { formatMoney } from '@brewmez/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext } from 'react-router-dom';
+import { ProductImage } from '../../components/ProductImage';
+import { productPhoto } from '../../components/MenuArt';
+import { Icon } from '../../components/icons';
 import { Alert, Button, EmptyState, ErrorState, Loading, Select } from '../../components/ui';
 import { api, ApiError, errorMessage } from '../../lib/api';
 import { useStaffEvents } from '../../lib/events';
@@ -18,6 +21,8 @@ export function NewOrderPage() {
   const events = useStaffEvents();
   const [paymentPref, setPaymentPref] = useState<PaymentPref>('table');
   const [search, setSearch] = useState('');
+  const [categoryId, setCategoryId] = useState('');
+  const brand = useOutletContext<string>();
   const [note, setNote] = useState('');
   const [sheetItem, setSheetItem] = useState<CustomerItem | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -98,9 +103,10 @@ export function NewOrderPage() {
 
   const floorData = floor.data;
   const menuData = menu.data;
+  const menuItems = menuData.categories.flatMap(category => category.items);
   const totalMinor = cartTotal(lines);
   const term = search.trim().toLowerCase();
-  const categories = menuData.categories.map(category => ({
+  const categories = menuData.categories.filter(category => !categoryId || category.id === categoryId).map(category => ({
     ...category,
     items: category.items.filter(item => item.name.toLowerCase().includes(term)),
   })).filter(category => category.items.length);
@@ -110,14 +116,22 @@ export function NewOrderPage() {
       {!online && <Alert tone="warning">You are offline. Sending is disabled.</Alert>}
       {Boolean(error) && <Alert tone="error">{errorMessage(error)}</Alert>}
 
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="page-title">New order</h1>
-        <Link to="/staff/floor" className="text-sm text-stone-600 underline">
-          Back to floor
-        </Link>
+      <div className="work-cover">
+        <div>
+          <Link to="/staff/floor" className="inline-flex items-center gap-2 text-sm font-semibold text-apricot hover:underline">
+            <Icon name="back" className="size-4" />
+            Back to floor
+          </Link>
+          <h1 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">New order</h1>
+          <select aria-label="Choose a table" className="mt-4 min-h-12 w-full rounded-xl bg-white px-2 text-base font-semibold text-brand-900 sm:hidden"
+            value={tableId} onChange={event => chooseTable(event.target.value)}>
+            <option value="" disabled>Choose a table</option>
+            {floorData.tables.map(table => <option key={table.id} value={table.id}>Table {table.label}</option>)}
+          </select>
+        </div>
       </div>
 
-      <section className="rounded-xl border border-stone-200 bg-white p-4 shadow-card">
+      <section className="hidden rounded-xl border border-stone-200 bg-white p-4 ambient sm:block">
         <h2 className="section-title">Choose a table</h2>
         <ul className="mt-2 flex flex-wrap gap-2">
           {floorData.tables.map((table) => (
@@ -139,14 +153,20 @@ export function NewOrderPage() {
       </section>
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <section className="rounded-xl border border-stone-200 bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between gap-2">
+        <section className="rounded-xl border border-stone-200 bg-white p-4 ambient">
+          <div className="sticky top-[72px] z-10 -mx-2 flex min-h-14 items-center justify-between gap-2 bg-white px-2 lg:static">
             <h2 className="section-title">Menu</h2>
-            {lines.length > 0 && <a href="#review" className="text-sm font-semibold text-brand-700 underline lg:hidden">Review order</a>}
+            {lines.length > 0 && <a href="#review" className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white lg:hidden">Review order</a>}
           </div>
-          <input type="search" aria-label="Search menu items" placeholder="Search menu items"
-            className="mt-4 min-h-12 w-full rounded-lg border border-stone-300 px-4"
-            value={search} onChange={event => setSearch(event.target.value)} />
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <input type="search" aria-label="Search menu items" placeholder="Search menu items"
+              className="min-h-12 w-full rounded-xl border border-stone-300 bg-stone-50 px-4"
+              value={search} onChange={event => setSearch(event.target.value)} />
+            <Select aria-label="Menu category" value={categoryId} onChange={event => setCategoryId(event.target.value)}>
+              <option value="">All categories</option>
+              {menuData.categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
+            </Select>
+          </div>
           {categories.length === 0 ? (
             <div className="mt-2">
               <EmptyState>{term ? 'No items match your search.' : 'The menu is empty.'}</EmptyState>
@@ -154,28 +174,31 @@ export function NewOrderPage() {
           ) : (
             categories.map((category) => (
               <div key={category.id} className="mt-4">
-                <p className="text-xs font-semibold tracking-wide text-stone-600 uppercase">
+                <p className="mb-2 font-display text-xl font-semibold text-brand-900">
                   {category.name}
                 </p>
-                <ul>
+                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                   {category.items.map((item) => (
                     <li key={item.id}>
                       <button
                         type="button"
-                        onClick={() => setSheetItem(item)}
-                        className="flex min-h-12 w-full items-center justify-between gap-2 border-b border-stone-100 py-2 text-left"
+                        onClick={() => setSheetItem({ ...item, imageUrl: productPhoto(brand, item) })}
+                        className="group flex h-full w-full items-center gap-2 rounded-2xl border border-stone-200 p-2 text-left transition hover:border-brand-300 hover:bg-brand-50 active:scale-[0.98]"
                       >
-                        <span>
-                          <span className="font-medium text-stone-900">{item.name}</span>
+                        <ProductImage name={item.name} imageUrl={item.imageUrl} size="size-16" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-bold break-words text-stone-900">{item.name}</span>
                           {!item.available && (
-                            <span className="ml-2 rounded bg-stone-200 px-2 py-2 text-xs text-stone-600">
+                            <span className="text-xs font-semibold text-red-700">
                               Sold out
                             </span>
                           )}
+                          <span className="block text-sm font-medium text-brand-700 tabular-nums">
+                            {item.sizes.length > 1 && 'From '}
+                            {formatMoney(Math.min(...item.sizes.map((size) => size.priceMinor)), menuData.currency)}
+                          </span>
                         </span>
-                        <span className="text-sm text-stone-700">
-                          {formatMoney(Math.min(...item.sizes.map((size) => size.priceMinor)), menuData.currency)}
-                        </span>
+                        {item.available && <Icon name="plus" className="size-8 rounded-full bg-brand-50 p-2 text-brand-800 group-hover:bg-brand-700 group-hover:text-white" />}
                       </button>
                     </li>
                   ))}
@@ -185,8 +208,12 @@ export function NewOrderPage() {
           )}
         </section>
 
-        <section id="review" className="scroll-mt-24 rounded-xl border border-stone-200 bg-white p-4 shadow-card lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-auto">
-          <h2 className="section-title">This order</h2>
+        <section id="review" className="scroll-mt-24 rounded-xl border border-stone-200 bg-white p-4 ambient lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-auto">
+          <h2 className="section-title flex flex-wrap items-center justify-between gap-2">This order
+            {tableId && <span className="rounded-full bg-brand-100 px-4 py-2 text-sm text-brand-800">
+              Table {floorData.tables.find(table => table.id === tableId)?.label}
+            </span>}
+          </h2>
           {lines.length === 0 ? (
             <div className="mt-2">
               <EmptyState>Add items from the menu.</EmptyState>
@@ -195,7 +222,8 @@ export function NewOrderPage() {
             <ul className="mt-2 divide-y divide-stone-100">
               {lines.map((line) => (
                 <li key={line.key} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                  <span>
+                  <ProductImage name={line.itemName} imageUrl={menuItems.find(item => item.id === line.itemId)?.imageUrl ?? null} />
+                  <span className="min-w-0 flex-1 basis-40 break-words">
                     {line.quantity}× {line.itemName} ({line.sizeName})
                     {line.optionNames.length > 0 && ` · ${line.optionNames.join(', ')}`}
                   </span>

@@ -1,3 +1,4 @@
+import { MenuArt, productPhoto } from '../../components/MenuArt';
 import type { CustomerMenu, Order, OrderTicket } from '@brewmez/shared';
 import { formatMoney, REJECT_REASONS } from '@brewmez/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -113,10 +114,10 @@ export function OrdersPage() {
   }
 
   return (
-    <main className="receipt mx-auto min-h-full w-full max-w-2xl bg-white shadow-card pb-8">
+    <main className="receipt mx-auto w-full max-w-2xl bg-white ambient pb-8">
       {!online && <OfflineBanner />}
       {unstable && <UnstableBanner />}
-      <header className="flex items-center justify-between gap-2 border-b border-stone-200 px-4 py-2">
+      <header className="flex items-center justify-between gap-2 border-b border-stone-200 px-4 pt-2 pb-4 sm:px-8 sm:pt-4 sm:pb-6">
         <div>
           <Link to="/menu" className="-ml-2 inline-flex min-h-12 items-center gap-2 rounded-lg px-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
             <Icon name="back" />
@@ -131,7 +132,7 @@ export function OrdersPage() {
       </header>
 
       {canSeeBill && (
-        <div className="px-4 pt-4">
+        <div className="px-4 pt-4 sm:px-8">
           <Link
             to="/bill"
             className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 transition hover:bg-stone-100"
@@ -153,12 +154,15 @@ export function OrdersPage() {
           </Link>
         </div>
       ) : (
-        <ul className="space-y-4 p-4">
+        <ul className="space-y-4 p-4 sm:px-8">
           {orders.data.map((order) => (
             <li key={order.id}>
-              <Link to={`/orders/${order.id}`} className="block rounded-xl border border-stone-200 p-4 shadow-card transition hover:border-brand-300">
+              <Link to={`/orders/${order.id}`} className="block rounded-xl border border-stone-200 p-4 ambient transition hover:border-brand-300">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
+                  {order.items[0] && (
+                    <MenuArt name={order.items[0].itemName} imageUrl={productPhoto(session.brand.name, { name: order.items[0].itemName, imageUrl: null })} size="size-12 shrink-0 rounded-xl" />
+                  )}
+                  <div className="min-w-0 flex-1 break-words">
                     <p className="text-lg font-bold text-stone-900">{order.shortCode}</p>
                     <p className="text-sm text-stone-600">{summary(order)}</p>
                     <p className="mt-2 text-xs text-stone-600">{when(order.createdAt)}</p>
@@ -188,7 +192,7 @@ export function OrdersPage() {
 function ProgressStrip({ ticket }: { ticket: OrderTicket }) {
   const current = PROGRESS.findIndex((step) => step.status === ticket.status);
   return (
-    <div className="mt-4 rounded-xl border border-stone-200 p-4 shadow-card">
+    <div className="mt-4 rounded-xl border border-stone-200 p-4 ambient">
       <p className="text-base font-semibold text-stone-900">{STATION_LABEL[ticket.station]}</p>
       <ol className="mt-4 grid grid-cols-4 text-center text-xs">
         {PROGRESS.map((step, index) => {
@@ -377,10 +381,10 @@ export function OrderDetailPage() {
   }
 
   return (
-    <main className="receipt mx-auto min-h-full w-full max-w-2xl bg-white shadow-card pb-8">
+    <main className="receipt mx-auto w-full max-w-2xl bg-white ambient pb-8">
       {!online && <OfflineBanner />}
       {unstable && <UnstableBanner />}
-      <header className="flex items-start justify-between gap-2 border-b border-stone-200 px-4 py-2">
+      <header className="flex items-start justify-between gap-2 border-b border-stone-200 px-4 pt-2 pb-4 sm:px-8 sm:pb-6">
         <div>
           <Link to="/orders" className="-ml-2 inline-flex min-h-12 items-center gap-2 rounded-lg px-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
             <Icon name="back" />
@@ -402,12 +406,12 @@ export function OrderDetailPage() {
       </header>
 
       {Boolean(actionError) && (
-        <div className="px-4 pt-4">
+        <div className="px-4 pt-4 sm:px-8">
           <Alert tone="error">{errorMessage(actionError)}</Alert>
         </div>
       )}
       {reorderNotice && (
-        <div className="px-4 pt-4">
+        <div className="px-4 pt-4 sm:px-8">
           <Alert tone={reordered ? 'info' : 'warning'}>{reorderNotice}</Alert>
           {reordered && (
             <Link to="/cart" className="mt-2 inline-block text-sm text-stone-700 underline">
@@ -418,7 +422,7 @@ export function OrderDetailPage() {
       )}
 
       {data.status === 'pending' && !pendingExpired && (
-        <div className="px-4 pt-4">
+        <div className="px-4 pt-4 sm:px-8">
           <Alert tone="info">
             Waiting for staff to confirm. Expires in {countdown(data.expiresAt, now)}.
           </Alert>
@@ -434,7 +438,7 @@ export function OrderDetailPage() {
       )}
 
       {(pendingExpired || data.status === 'expired') && (
-        <div className="px-4 pt-4">
+        <div className="px-4 pt-4 sm:px-8">
           <Alert tone="warning">
             This order was not confirmed, please try again or ask staff.
           </Alert>
@@ -445,7 +449,7 @@ export function OrderDetailPage() {
       )}
 
       {data.status === 'rejected' && (
-        <div className="px-4 pt-4">
+        <div className="px-4 pt-4 sm:px-8">
           <Alert tone="error">
             This order was rejected{rejectReason ? `: ${rejectReason}` : '.'}
           </Alert>
@@ -456,7 +460,7 @@ export function OrderDetailPage() {
       )}
 
       {data.status === 'cancelled' && (
-        <div className="px-4 pt-4">
+        <div className="px-4 pt-4 sm:px-8">
           <Alert tone="info">This order was cancelled.</Alert>
           <Button className="mt-2" disabled={reordering} onClick={() => void reorder()}>
             {reordering ? 'Adding to cart…' : 'Reorder'}
@@ -465,7 +469,7 @@ export function OrderDetailPage() {
       )}
 
       {data.status === 'completed' && (
-        <div className="px-4 pt-4">
+        <div className="px-4 pt-4 sm:px-8">
           <Alert tone="info">
             Served. Total {formatMoney(data.totalMinor, session.currency)}.
           </Alert>
@@ -473,20 +477,21 @@ export function OrderDetailPage() {
       )}
 
       {data.status === 'accepted' && data.tickets.length > 0 && (
-        <section className="px-4 pt-4">
+        <section className="px-4 pt-4 sm:px-8">
           {data.tickets.map((ticket) => (
             <ProgressStrip key={ticket.id} ticket={ticket} />
           ))}
         </section>
       )}
 
-      <section className="mt-4 px-4">
+      <section className="mt-4 px-4 sm:px-8">
         <h2 className="section-title">Order</h2>
         <ul className="mt-2 divide-y divide-stone-100">
           {data.items.map((line) => (
             <li key={line.id} className="py-2">
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
+                <MenuArt name={line.itemName} imageUrl={productPhoto(session.brand.name, { name: line.itemName, imageUrl: null })} size="size-12 shrink-0 rounded-xl" />
+                <div className="min-w-0 flex-1 break-words">
                   <p className={`font-medium ${line.voided ? 'text-stone-400 line-through' : 'text-stone-900'}`}>
                     {line.quantity}× {line.itemName}
                   </p>

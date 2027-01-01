@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@ambientcss/css": "^4.2.5",
     "@brewmez/shared": "*",
     "@fontsource-variable/dm-sans": "^6.0.2",
     "@fontsource-variable/fraunces": "^6.0.3",

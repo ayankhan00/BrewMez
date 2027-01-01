@@ -1,3 +1,4 @@
+import type { BrandTheme } from '@brewmez/shared';
 import type {
   OpeningHours,
   PaymentMethod,
@@ -15,6 +16,7 @@ export interface SettingsRow {
   taxInclusive: boolean;
   brandId: string;
   brandName: string;
+  theme: BrandTheme;
   primaryColor: string;
   logoUrl: string | null;
   showPoweredBy: boolean;
@@ -32,7 +34,7 @@ export interface SettingsRow {
 const SELECT_SETTINGS = `
   select br.id as "branchId", br.name as "branchName", br.timezone,
     br.tax_rate_bps as "taxRateBps", br.tax_inclusive as "taxInclusive",
-    b.id as "brandId", b.name as "brandName", b.primary_color as "primaryColor",
+    b.id as "brandId", b.name as "brandName", b.theme, b.primary_color as "primaryColor",
     b.logo_url as "logoUrl", b.show_powered_by as "showPoweredBy",
     coalesce(bs.pending_order_ttl_min, 10) as "pendingOrderTtlMin",
     coalesce(bs.max_order_total_minor, 1000000) as "maxOrderTotalMinor",
@@ -98,6 +100,7 @@ export async function saveBrand(
     values.push(value);
     sets.push(`${column} = $${values.length}`);
   };
+  if (patch.theme !== undefined) add('theme', patch.theme);
   if (patch.primaryColor !== undefined) add('primary_color', patch.primaryColor);
   if (patch.logoUrl !== undefined) add('logo_url', patch.logoUrl);
   if (patch.showPoweredBy !== undefined) add('show_powered_by', patch.showPoweredBy);
